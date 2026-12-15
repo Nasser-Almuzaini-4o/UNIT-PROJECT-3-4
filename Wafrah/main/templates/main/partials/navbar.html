@@ -1,0 +1,227 @@
+{# Shared URLs (empty if the app is not built yet) #}
+{% url 'main:home' as home_url %}
+{% url 'main:mode' as mode_url %}
+{% url 'assets:list' as assets_url %}
+{% url 'auctions:list' as auctions_url %}
+{% url 'auctions:my_bids' as my_bids_url %}
+{% url 'orders:list' as orders_url %}
+{% url 'dashboard:home' as dashboard_url %}
+{% url 'accounts:profile' as profile_url %}
+{% url 'accounts:profile_edit' as profile_edit_url %}
+{% url 'accounts:login' as login_url %}
+{% url 'accounts:logout' as logout_url %}
+{% url 'accounts:register' as register_url %}
+{% url 'admin:index' as admin_url %}
+
+{% with ns=request.resolver_match.namespace page=request.resolver_match.url_name %}
+
+{# Sidebar #}
+<aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">
+
+  {# Sidebar toggle #}
+  <button class="sidebar-toggle" type="button" data-sidebar-toggle
+          aria-controls="sidebar" aria-label="فتح أو إغلاق القائمة"
+          aria-expanded="{% if request.COOKIES.sidebar == 'expanded' %}true{% else %}false{% endif %}">
+    <i data-lucide="menu"></i>
+  </button>
+
+  {# Main links #}
+  <nav class="sidebar-nav" aria-label="التنقل الرئيسي">
+    <a class="sidebar-item{% if ns == 'main' and page == 'home' %} sidebar-item-active{% endif %}"
+       href="{{ home_url }}" data-label="الرئيسية"
+       {% if ns == 'main' and page == 'home' %}aria-current="page"{% endif %}>
+      <i data-lucide="house"></i><span class="sidebar-label">الرئيسية</span>
+    </a>
+
+    {% if assets_url %}
+      <a class="sidebar-item{% if ns == 'assets' and request.GET.sale_type != 'direct' %} sidebar-item-active{% endif %}"
+         href="{{ assets_url }}" data-label="السوق"
+         {% if ns == 'assets' and request.GET.sale_type != 'direct' %}aria-current="page"{% endif %}>
+        <i data-lucide="package"></i><span class="sidebar-label">السوق</span>
+      </a>
+    {% endif %}
+
+    {% if auctions_url %}
+      <a class="sidebar-item{% if ns == 'auctions' and page != 'my_bids' %} sidebar-item-active{% endif %}"
+         href="{{ auctions_url }}" data-label="المزادات"
+         {% if ns == 'auctions' and page != 'my_bids' %}aria-current="page"{% endif %}>
+        <i data-lucide="gavel"></i><span class="sidebar-label">المزادات</span>
+      </a>
+    {% endif %}
+
+    {% if assets_url %}
+      <a class="sidebar-item{% if ns == 'assets' and request.GET.sale_type == 'direct' %} sidebar-item-active{% endif %}"
+         href="{{ assets_url }}?sale_type=direct" data-label="البيع المباشر"
+         {% if ns == 'assets' and request.GET.sale_type == 'direct' %}aria-current="page"{% endif %}>
+        <i data-lucide="tag"></i><span class="sidebar-label">البيع المباشر</span>
+      </a>
+    {% endif %}
+
+    {# Signed-in links #}
+    {% if user.is_authenticated %}
+      {% if orders_url %}
+        <a class="sidebar-item{% if ns == 'orders' and page == 'list' %} sidebar-item-active{% endif %}"
+           href="{{ orders_url }}" data-label="طلباتي"
+           {% if ns == 'orders' and page == 'list' %}aria-current="page"{% endif %}>
+          <i data-lucide="shopping-bag"></i><span class="sidebar-label">طلباتي</span>
+        </a>
+      {% endif %}
+
+      {% if my_bids_url %}
+        <a class="sidebar-item{% if ns == 'auctions' and page == 'my_bids' %} sidebar-item-active{% endif %}"
+           href="{{ my_bids_url }}" data-label="مزايداتي"
+           {% if ns == 'auctions' and page == 'my_bids' %}aria-current="page"{% endif %}>
+          <i data-lucide="coins"></i><span class="sidebar-label">مزايداتي</span>
+        </a>
+      {% endif %}
+    {% endif %}
+  </nav>
+
+  {# Account links #}
+  {% if user.is_authenticated %}
+    <nav class="sidebar-nav sidebar-footer" aria-label="الحساب">
+      <div class="sidebar-divider"></div>
+
+      {% if profile_url %}
+        <a class="sidebar-item{% if ns == 'accounts' and page == 'profile' %} sidebar-item-active{% endif %}"
+           href="{{ profile_url }}" data-label="الملف الشخصي"
+           {% if ns == 'accounts' and page == 'profile' %}aria-current="page"{% endif %}>
+          <i data-lucide="user"></i><span class="sidebar-label">الملف الشخصي</span>
+        </a>
+      {% endif %}
+
+      {% if dashboard_url %}
+        <a class="sidebar-item{% if ns == 'dashboard' %} sidebar-item-active{% endif %}"
+           href="{{ dashboard_url }}" data-label="لوحة التحكم"
+           {% if ns == 'dashboard' %}aria-current="page"{% endif %}>
+          <i data-lucide="layout-dashboard"></i><span class="sidebar-label">لوحة التحكم</span>
+        </a>
+      {% endif %}
+
+      {% if user.is_staff %}
+        <a class="sidebar-item" href="{{ admin_url }}" data-label="الإدارة">
+          <i data-lucide="shield-check"></i><span class="sidebar-label">الإدارة</span>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</aside>
+
+{# Mobile backdrop #}
+<div class="sidebar-backdrop" aria-hidden="true"></div>
+
+{# Topbar #}
+<header class="topbar">
+
+  {# Mobile menu button #}
+  <button class="btn btn-icon only-mobile" type="button" data-sidebar-open
+          aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة">
+    <i data-lucide="menu"></i>
+  </button>
+
+ {# Brand #}
+    <a class="topbar-brand notranslate" translate="no" href="{{ home_url }}" aria-label="وفرة، الصفحة الرئيسية">
+    <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 19.5C4.5 11 10 4.5 19.5 4.5C19.5 14 13 19.5 4.5 19.5Z"/>
+        <path d="M4.5 19.5L13 11"/>
+        </svg>
+    </span>
+    <span class="brand-text">
+        <span class="brand-name">وفرة</span>
+        <span class="brand-latin only-desktop">Wafrah</span>
+    </span>
+    </a>
+
+  {# Search #}
+  {% if assets_url %}
+    <form class="topbar-search only-desktop" action="{{ assets_url }}" method="get" role="search">
+      <label class="sr-only" for="topbar-q">البحث</label>
+      <i data-lucide="search"></i>
+      <input id="topbar-q" type="search" name="q" value="{{ request.GET.q }}"
+             placeholder="ابحث عن أصل أو مزاد...">
+    </form>
+  {% endif %}
+
+  {# Actions #}
+  <div class="topbar-actions">
+
+    {# Mobile search link #}
+    {% if assets_url %}
+      <a class="btn btn-icon only-mobile" href="{{ assets_url }}" aria-label="البحث">
+        <i data-lucide="search"></i>
+      </a>
+    {% endif %}
+
+    {# Language toggle #}
+    <button class="btn btn-icon" type="button" data-lang-toggle translate="no"
+            data-lang="{% if request.COOKIES.googtrans == '/ar/en' %}ar{% else %}en{% endif %}"
+            aria-label="{% if request.COOKIES.googtrans == '/ar/en' %}العربية{% else %}English{% endif %}"
+            title="{% if request.COOKIES.googtrans == '/ar/en' %}العربية{% else %}English{% endif %}">
+    <i data-lucide="languages"></i>
+    </button>
+
+    {# Translation engine (hidden) #}
+    <div class="gtranslate_wrapper" aria-hidden="true"></div>
+
+    {# Theme toggle #}
+    <a class="btn btn-icon" href="{{ mode_url }}?next={{ request.get_full_path|urlencode }}"
+       aria-label="{% if request.COOKIES.mode == 'dark' %}الوضع الفاتح{% else %}الوضع الداكن{% endif %}">
+      {% if request.COOKIES.mode == 'dark' %}
+        <i data-lucide="sun"></i>
+      {% else %}
+        <i data-lucide="moon"></i>
+      {% endif %}
+    </a>
+
+    {# Account #}
+    {% if user.is_authenticated %}
+      <details class="account-menu">
+        <summary aria-label="قائمة الحساب">
+          <span class="avatar notranslate" translate="no">{{ user.username|first|upper }}</span>
+        </summary>
+
+        <div class="menu">
+          {# Menu header #}
+          <div class="menu-header">
+            <strong class="notranslate" translate="no">{{ user.username }}</strong>
+            {% if user.email %}<small class="notranslate" translate="no">{{ user.email }}</small>{% endif %}
+          </div>
+
+          {# Menu links #}
+          {% if profile_url %}
+            <a class="menu-item" href="{{ profile_url }}"><i data-lucide="user"></i>الملف الشخصي</a>
+          {% endif %}
+          {% if profile_edit_url %}
+            <a class="menu-item" href="{{ profile_edit_url }}"><i data-lucide="settings"></i>تعديل الملف</a>
+          {% endif %}
+          {% if dashboard_url %}
+            <a class="menu-item" href="{{ dashboard_url }}"><i data-lucide="layout-dashboard"></i>لوحة التحكم</a>
+          {% endif %}
+
+          {# Logout (POST) #}
+          {% if logout_url %}
+            <div class="menu-divider"></div>
+            <form method="post" action="{{ logout_url }}">
+              {% csrf_token %}
+              <button class="menu-item menu-item-danger" type="submit">
+                <i data-lucide="log-out"></i>تسجيل الخروج
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </details>
+    {% else %}
+      {# Guest actions #}
+      {% if login_url %}
+        <a class="btn btn-text" href="{{ login_url }}">دخول</a>
+      {% endif %}
+      {% if register_url %}
+        <a class="btn btn-primary btn-sm only-desktop" href="{{ register_url }}">إنشاء حساب</a>
+      {% endif %}
+    {% endif %}
+  </div>
+</header>
+
+{% endwith %}

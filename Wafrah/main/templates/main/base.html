@@ -1,0 +1,64 @@
+{% load static %}
+<!doctype html>
+<html
+  lang="{% if request.COOKIES.googtrans == '/ar/en' %}en{% else %}ar{% endif %}"
+  dir="{% if request.COOKIES.googtrans == '/ar/en' %}ltr{% else %}rtl{% endif %}"
+  data-theme="{% if request.COOKIES.mode == 'dark' %}dark{% else %}light{% endif %}">
+<head>
+  {# Meta #}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="وفرة: منصة لبيع وشراء الأصول المؤسسية الفائضة بالمزاد أو البيع المباشر.">
+  <title>{% block title %}الرئيسية{% endblock %} | وفرة</title>
+
+  {# Fonts #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  {# Styles #}
+  <link rel="stylesheet" href="{% static 'main/css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {# Skip link #}
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+
+  {# App shell #}
+  <div class="app-shell{% if request.COOKIES.sidebar == 'expanded' %} sidebar-expanded{% endif %}">
+    <div class="main-content">
+
+      {# Navigation #}
+      {% include "main/partials/navbar.html" %}
+
+      {# Messages #}
+      {% include "main/partials/messages.html" %}
+
+      {# Page content #}
+      <main id="main" class="container">
+        {% block content %}{% endblock %}
+      </main>
+
+      {# Footer #}
+      {% include "main/partials/footer.html" %}
+
+    </div>
+  </div>
+
+  {# Translation (GTranslate) #}
+  <script>
+    window.gtranslateSettings = {
+      "default_language": "ar",
+      "languages": ["ar", "en"],
+      "wrapper_selector": ".gtranslate_wrapper"
+    };
+  </script>
+  <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+
+  {# Icons #}
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  {# Scripts #}
+  <script src="{% static 'main/js/theme.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

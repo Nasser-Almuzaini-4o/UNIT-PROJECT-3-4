@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+
+{% block title %}الصفحة غير موجودة{% endblock %}
+
+{% block content %}
+{% url 'main:home' as home_url %}
+{% url 'assets:list' as assets_url %}
+
+{# Not found #}
+<div class="empty-state">
+  <i data-lucide="search-x"></i>
+  <span class="badge">404</span>
+  <h1>الصفحة غير موجودة</h1>
+  <p>الرابط غير صحيح، أو أن الصفحة حُذفت أو لم تعد متاحة.</p>
+
+  {# Actions #}
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{{ home_url }}">العودة للرئيسية</a>
+    {% if assets_url %}
+      <a class="btn btn-secondary" href="{{ assets_url }}">تصفح السوق</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
