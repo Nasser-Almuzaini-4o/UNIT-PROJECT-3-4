@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+
+{% block title %}لا تملك صلاحية{% endblock %}
+
+{% block content %}
+{% url 'main:home' as home_url %}
+{% url 'accounts:login' as login_url %}
+
+{# Forbidden #}
+<div class="empty-state">
+  <i data-lucide="shield-x"></i>
+  <span class="badge badge-error">403</span>
+  <h1>لا تملك صلاحية لهذه العملية</h1>
+  <p>هذه الصفحة أو العملية متاحة لأصحاب الصلاحية فقط.</p>
+
+  {# Actions #}
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{{ home_url }}">العودة للرئيسية</a>
+    {% if not user.is_authenticated and login_url %}
+      <a class="btn btn-secondary" href="{{ login_url }}?next={{ request.path|urlencode }}">تسجيل الدخول</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
