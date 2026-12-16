@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static %}
+{% load static wafrah_filters %}
 
 {% block title %}الرئيسية{% endblock %}
 
@@ -118,7 +118,7 @@
               <div class="price">
                 <span class="price-label">{% if auction.current_amount %}أعلى مزايدة{% else %}سعر البداية{% endif %}</span>
                 <span class="price-value">
-                  {{ auction.current_amount|default:auction.start_price|floatformat:"0g" }} <small>ريال</small>
+                  {{ auction.current_amount|default:auction.start_price|money }} <small>ريال</small>
                 </span>
               </div>
               <a class="btn btn-primary btn-sm" href="{{ auction_url|default:'#' }}">زايد الآن</a>
@@ -174,7 +174,7 @@
             <div class="card-footer">
               <div class="price">
                 <span class="price-label">السعر</span>
-                <span class="price-value">{{ asset.direct_price|floatformat:"0g" }} <small>ريال</small></span>
+                <span class="price-value">{{ asset.direct_price|money }} <small>ريال</small></span>
               </div>
               <a class="btn btn-secondary btn-sm" href="{{ asset_url|default:'#' }}">التفاصيل</a>
             </div>

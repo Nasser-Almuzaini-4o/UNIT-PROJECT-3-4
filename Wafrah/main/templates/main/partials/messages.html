@@ -2,7 +2,10 @@
 {% if messages %}
 <div class="messages" aria-live="polite">
   {% for message in messages %}
-    <p class="msg msg-{{ message.tags }}" role="status">{{ message }}</p>
+    <p class="msg msg-{{ message.level_tag }}" role="status">
+      <strong>{% if message.level_tag == "success" %}نجاح:{% elif message.level_tag == "error" %}خطأ:{% elif message.level_tag == "warning" %}تنبيه:{% else %}معلومة:{% endif %}</strong>
+      {{ message }}
+    </p>
   {% endfor %}
 </div>
 {% endif %}

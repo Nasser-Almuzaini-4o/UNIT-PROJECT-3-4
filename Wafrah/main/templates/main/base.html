@@ -3,8 +3,8 @@
 <html
   lang="{% if request.COOKIES.googtrans == '/ar/en' %}en{% else %}ar{% endif %}"
   dir="{% if request.COOKIES.googtrans == '/ar/en' %}ltr{% else %}rtl{% endif %}"
-  data-theme="{% if request.COOKIES.mode == 'dark' %}dark{% else %}light{% endif %}">
-<head>
+  data-theme="{{ theme }}">
+  <head>
   {# Meta #}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
