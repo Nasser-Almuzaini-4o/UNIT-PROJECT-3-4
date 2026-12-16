@@ -1,0 +1,50 @@
+{% load wafrah_filters %}
+{% url 'auctions:detail' auction.pk as auction_url %}
+
+{# Auction card #}
+<article class="card auction-card">
+
+  {# Card media #}
+  {% with cover=auction.asset.assetimage_set.all|first %}
+    <a class="card-media{% if not cover %} card-media-empty{% endif %}"
+       href="{{ auction_url }}" tabindex="-1" aria-hidden="true">
+      {% if cover %}
+        <img src="{{ cover.image.url }}" alt="" loading="lazy">
+      {% else %}
+        <i data-lucide="image"></i>
+      {% endif %}
+      {% include "auctions/partials/status_badge.html" %}
+    </a>
+  {% endwith %}
+
+  {# Card body #}
+  <div class="card-body">
+    <span class="card-meta">{{ auction.asset.category.name }} · {{ auction.asset.city }}</span>
+    <h3 class="card-title"><a href="{{ auction_url }}">{{ auction.asset.title }}</a></h3>
+    <p class="card-sub"><i data-lucide="building-2"></i>{{ auction.asset.institution.name }}</p>
+
+    {# Time #}
+    {% if auction.status == "active" %}
+      <span class="countdown{% if auction.ending_soon %} countdown-soon{% endif %}">
+        <i data-lucide="clock"></i>ينتهي خلال {{ auction.ends_at|timeuntil }}
+      </span>
+    {% elif auction.status == "scheduled" %}
+      <span class="countdown"><i data-lucide="calendar-clock"></i>يبدأ خلال {{ auction.starts_at|timeuntil }}</span>
+    {% endif %}
+
+    {# Card footer #}
+    <div class="card-footer">
+      <div class="price">
+        <span class="price-label">{% if auction.current_amount %}أعلى مزايدة{% else %}سعر البداية{% endif %}</span>
+        <span class="price-value notranslate" translate="no">
+          {{ auction.current_amount|default:auction.start_price|money }} <small>ريال</small>
+        </span>
+      </div>
+      {% if auction.status == "active" %}
+        <a class="btn btn-primary btn-sm" href="{{ auction_url }}">زايد الآن</a>
+      {% else %}
+        <a class="btn btn-secondary btn-sm" href="{{ auction_url }}">التفاصيل</a>
+      {% endif %}
+    </div>
+  </div>
+</article>

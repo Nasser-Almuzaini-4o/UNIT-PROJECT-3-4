@@ -1,0 +1,249 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}{{ auction.asset.title }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'auctions/css/auctions.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'auctions:list' as list_url %}
+{% url 'auctions:cancel' auction.pk as cancel_url %}
+{% url 'auctions:decision' auction.pk as decision_url %}
+{% url 'accounts:institution' auction.asset.institution_id as institution_url %}
+{% url 'accounts:login' as login_url %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>{{ auction.asset.title }}</h1>
+    <p class="page-subtitle">{{ auction.asset.category.name }} · {{ auction.asset.city }}</p>
+  </div>
+  {% if list_url %}
+    <a class="btn btn-text" href="{{ list_url }}"><i class="icon-dir" data-lucide="arrow-right"></i>كل المزادات</a>
+  {% endif %}
+</div>
+
+<div class="auction-layout">
+
+  {# Gallery #}
+  <section class="auction-gallery" aria-label="صور الأصل">
+    {% with main_image=images|first %}
+      <div class="gallery-main card-media{% if not main_image %} card-media-empty{% endif %}">
+        {% if main_image %}
+          <img src="{{ main_image.image.url }}" alt="{{ auction.asset.title }}" data-gallery-main>
+        {% else %}
+          <i data-lucide="image"></i>
+        {% endif %}
+      </div>
+    {% endwith %}
+
+    {% if images|length > 1 %}
+      <div class="gallery-thumbs">
+        {% for image in images %}
+          <button class="gallery-thumb{% if forloop.first %} is-active{% endif %}" type="button"
+                  data-gallery-thumb="{{ image.image.url }}" aria-label="عرض الصورة {{ forloop.counter }}">
+            <img src="{{ image.image.url }}" alt="" loading="lazy">
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  {# Bid panel #}
+  <aside class="card auction-panel" aria-label="المزايدة">
+
+    {# Panel head #}
+    <div class="panel-head">
+      {% include "auctions/partials/status_badge.html" %}
+      <span class="card-meta">{{ bids_count }} مزايدة</span>
+    </div>
+
+    {# Countdown #}
+    {% if countdown_target %}
+      <div class="panel-countdown" data-countdown="{{ countdown_target|date:'c' }}">
+        <span class="price-label">{% if auction.status == "scheduled" %}يبدأ بعد{% else %}ينتهي بعد{% endif %}</span>
+        <strong class="notranslate" translate="no" data-countdown-value>{{ countdown_target|timeuntil }}</strong>
+      </div>
+    {% else %}
+      <p class="panel-note">انتهى المزاد في {{ auction.ends_at|date:"j F Y، H:i" }}</p>
+    {% endif %}
+
+    {# Prices #}
+    <div class="panel-prices">
+      <div class="price">
+        <span class="price-label">{% if auction.current_amount %}أعلى مزايدة{% else %}سعر البداية{% endif %}</span>
+        <span class="price-value notranslate" translate="no">
+          {{ auction.current_amount|default:auction.start_price|money }} <small>ريال</small>
+        </span>
+      </div>
+      {% if auction.is_running %}
+        <div class="price">
+          <span class="price-label">أقل مزايدة تالية</span>
+          <span class="price-value notranslate" translate="no">{{ auction.next_min_bid|money }} <small>ريال</small></span>
+        </div>
+      {% endif %}
+    </div>
+
+    {# Bid form #}
+    {% if can_bid %}
+      {% if is_leading %}
+        <span class="badge badge-success"><i data-lucide="trophy"></i>أنت صاحب أعلى عرض</span>
+      {% endif %}
+      <form class="form" method="post" action="{% url 'auctions:bid' auction.pk %}" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+          {{ bid_form.amount.label_tag }}
+          {{ bid_form.amount }}
+          {{ bid_form.amount.errors }}
+        </div>
+        <button class="btn btn-primary btn-block" type="submit"><i data-lucide="gavel"></i>زايد الآن</button>
+        <p class="form-help">لا يمكن سحب المزايدة بعد تقديمها.</p>
+      </form>
+
+    {# Guest #}
+    {% elif auction.is_running and not user.is_authenticated %}
+      <p class="panel-note">سجّل دخولك لتتمكن من المزايدة.</p>
+      {% if login_url %}
+        <a class="btn btn-primary btn-block" href="{{ login_url }}?next={{ request.path|urlencode }}">تسجيل الدخول</a>
+      {% endif %}
+
+    {# Scheduled #}
+    {% elif auction.status == "scheduled" and not is_owner %}
+      <p class="panel-note">يبدأ قبول المزايدات في {{ auction.starts_at|date:"j F Y، H:i" }}.</p>
+    {% endif %}
+
+    {# Owner box #}
+    {% if is_owner %}
+      <div class="owner-box">
+        <h3>إدارة المزاد</h3>
+        <dl class="detail-list">
+          <div><dt>الحد الأدنى المقبول</dt><dd class="notranslate" translate="no">{{ auction.reserve_price|money }} ريال</dd></div>
+          <div><dt>أقل زيادة</dt><dd class="notranslate" translate="no">{{ auction.min_increment|money }} ريال</dd></div>
+          {% if auction.status == "awaiting_decision" and auction.decision_deadline %}
+            <div><dt>مهلة القرار</dt><dd>{{ auction.decision_deadline|date:"j F Y، H:i" }}</dd></div>
+          {% endif %}
+        </dl>
+        {% if can_decide and decision_url %}
+          <a class="btn btn-primary btn-block" href="{{ decision_url }}">اتخاذ القرار</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {# Cancel #}
+    {% if can_cancel and cancel_url %}
+      <a class="btn btn-danger btn-sm" href="{{ cancel_url }}"><i data-lucide="ban"></i>إلغاء المزاد</a>
+    {% endif %}
+  </aside>
+</div>
+
+{# Asset details #}
+<section class="card section">
+  <h2>تفاصيل الأصل</h2>
+  <dl class="detail-list">
+    <div>
+      <dt>المؤسسة</dt>
+      <dd>
+        {% if institution_url %}<a href="{{ institution_url }}">{{ auction.asset.institution.name }}</a>
+        {% else %}{{ auction.asset.institution.name }}{% endif %}
+      </dd>
+    </div>
+    <div><dt>حالة الأصل</dt><dd>{{ auction.asset.get_condition_display }}</dd></div>
+    <div><dt>الكمية</dt><dd>{{ auction.asset.quantity }} (تُباع كاملة)</dd></div>
+    <div><dt>نسبة الإهلاك</dt><dd>{{ auction.asset.depreciation_percent }}%</dd></div>
+    <div><dt>المدينة</dt><dd>{{ auction.asset.city }}</dd></div>
+    <div><dt>بداية المزاد</dt><dd>{{ auction.starts_at|date:"j F Y، H:i" }}</dd></div>
+    <div><dt>نهاية المزاد</dt><dd>{{ auction.ends_at|date:"j F Y، H:i" }}</dd></div>
+  </dl>
+  {% if auction.asset.description %}
+    <p>{{ auction.asset.description|linebreaksbr }}</p>
+  {% endif %}
+</section>
+
+{# Bid history #}
+<section class="section">
+  <div class="section-header">
+    <h2>سجل المزايدات</h2>
+  </div>
+
+  {% if bids %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>المزايد</th>
+            <th class="cell-num">المبلغ (ريال)</th>
+            <th>الوقت</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bid in bids %}
+            <tr{% if bid.is_mine %} class="row-mine"{% endif %}>
+              <td>
+                {{ bid.label }}
+                {% if forloop.first %}<span class="badge badge-success">الأعلى</span>{% endif %}
+              </td>
+              <td class="cell-num notranslate" translate="no">{{ bid.amount|money }}</td>
+              <td>{{ bid.created_at|date:"j F، H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i data-lucide="gavel"></i>
+      <h3>لا توجد مزايدات بعد</h3>
+      <p>كن أول من يزايد على هذا الأصل.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  // Countdown
+  (function () {
+    const box = document.querySelector("[data-countdown]");
+    if (!box) return;
+
+    const target = new Date(box.dataset.countdown).getTime();
+    const output = box.querySelector("[data-countdown-value]");
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function tick() {
+      const left = Math.floor((target - Date.now()) / 1000);
+      if (left <= 0) {
+        output.textContent = "00:00:00";
+        clearInterval(timer);
+        setTimeout(() => window.location.reload(), 1500);
+        return;
+      }
+      const days = Math.floor(left / 86400);
+      const hours = Math.floor((left % 86400) / 3600);
+      const minutes = Math.floor((left % 3600) / 60);
+      const seconds = left % 60;
+      output.textContent = (days ? days + " يوم " : "") + pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
+    }
+
+    tick();
+    const timer = setInterval(tick, 1000);
+  })();
+
+  // Gallery thumbnails
+  (function () {
+    const main = document.querySelector("[data-gallery-main]");
+    const thumbs = document.querySelectorAll("[data-gallery-thumb]");
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        main.src = thumb.dataset.galleryThumb;
+        thumbs.forEach((item) => item.classList.remove("is-active"));
+        thumb.classList.add("is-active");
+      });
+    });
+  })();
+</script>
+{% endblock %}

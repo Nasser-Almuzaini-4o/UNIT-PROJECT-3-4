@@ -1,0 +1,14 @@
+{# Auction status badge #}
+{% if auction.status == "active" %}
+  <span class="badge badge-success"><i data-lucide="radio"></i>جارٍ</span>
+{% elif auction.status == "scheduled" %}
+  <span class="badge badge-info"><i data-lucide="calendar-clock"></i>قريباً</span>
+{% elif auction.status == "awaiting_decision" %}
+  <span class="badge badge-warning"><i data-lucide="hourglass"></i>بانتظار قرار البائع</span>
+{% elif auction.status == "awarded" %}
+  <span class="badge badge-success"><i data-lucide="check"></i>رسا على مشترٍ</span>
+{% elif auction.status == "cancelled" %}
+  <span class="badge badge-error"><i data-lucide="x"></i>ملغى</span>
+{% else %}
+  <span class="badge">{{ auction.get_status_display }}</span>
+{% endif %}

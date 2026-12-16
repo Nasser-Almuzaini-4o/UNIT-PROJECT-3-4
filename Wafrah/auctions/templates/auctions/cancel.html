@@ -1,0 +1,39 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}إلغاء المزاد{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'auctions/css/auctions.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>إلغاء المزاد</h1>
+    <p class="page-subtitle">{{ auction.asset.title }}</p>
+  </div>
+</div>
+
+{# Confirm card #}
+<section class="card confirm-card">
+  <p>هل أنت متأكد من إلغاء هذا المزاد؟ لا يمكن التراجع عن الإلغاء.</p>
+
+  <ul class="confirm-points">
+    <li>يرجع الأصل إلى المسودة.</li>
+    {% if bids_count %}
+      <li>على المزاد {{ bids_count }} مزايدة، ولن يُنشأ أي طلب.</li>
+    {% endif %}
+  </ul>
+
+  {# Actions #}
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit"><i data-lucide="ban"></i>نعم، إلغاء المزاد</button>
+    <a class="btn btn-secondary" href="{% url 'auctions:detail' auction.pk %}">تراجع</a>
+  </form>
+</section>
+
+{% endblock %}
