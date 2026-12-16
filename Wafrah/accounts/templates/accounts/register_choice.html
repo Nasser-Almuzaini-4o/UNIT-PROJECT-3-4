@@ -1,0 +1,34 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}إنشاء حساب{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="page-header">
+    <h1>إنشاء حساب</h1>
+    <p class="page-subtitle">اختر نوع الحساب. لا يمكن تغيير النوع بعد التسجيل.</p>
+  </div>
+
+  <div class="account-type-grid">
+    <a class="card account-type-card" href="{% url 'accounts:register_individual' %}">
+      <i data-lucide="user"></i>
+      <h2>فرد</h2>
+      <p>زايد واشترِ مباشرة، وادفع وتابع طلباتك وفواتيرك.</p>
+      <span class="btn btn-primary btn-block">متابعة</span>
+    </a>
+    <a class="card account-type-card" href="{% url 'accounts:register_institution' %}">
+      <i data-lucide="building-2"></i>
+      <h2>مؤسسة</h2>
+      <p>اشترِ الآن، واعرض أصولك للبيع بعد توثيق حسابك.</p>
+      <span class="btn btn-primary btn-block">متابعة</span>
+    </a>
+  </div>
+
+  <p class="auth-switch">لديك حساب؟ <a href="{% url 'accounts:login' %}">تسجيل الدخول</a></p>
+</section>
+{% endblock %}

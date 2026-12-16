@@ -1,0 +1,28 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}تسجيل الدخول{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap auth-wrap-narrow">
+  <div class="page-header">
+    <h1>تسجيل الدخول</h1>
+  </div>
+
+  <form method="post" class="card form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "accounts/partials/field.html" with field=form.username %}
+    {% include "accounts/partials/field.html" with field=form.password %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-block">دخول</button>
+    </div>
+  </form>
+
+  <p class="auth-switch">ليس لديك حساب؟ <a href="{% url 'accounts:register' %}">إنشاء حساب</a></p>
+</section>
+{% endblock %}

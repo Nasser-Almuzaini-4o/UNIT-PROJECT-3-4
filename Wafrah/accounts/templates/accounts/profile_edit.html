@@ -1,0 +1,51 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}تعديل الملف{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>تعديل الملف</h1>
+  {% if institution and institution.status == "rejected" %}
+    <p class="page-subtitle">بعد الحفظ يعود طلب التوثيق للمراجعة تلقائياً.</p>
+  {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card form" novalidate>
+  {% csrf_token %}
+  {{ user_form.non_field_errors }}
+
+  <h2 class="form-section-title">الحساب</h2>
+  <div class="form-grid">
+    {% include "accounts/partials/field.html" with field=user_form.first_name %}
+    {% include "accounts/partials/field.html" with field=user_form.last_name %}
+    {% include "accounts/partials/field.html" with field=user_form.email full=True %}
+  </div>
+
+  {% if profile_form %}
+    {{ profile_form.non_field_errors }}
+    <h2 class="form-section-title">{% if institution %}المؤسسة{% else %}بيانات التواصل{% endif %}</h2>
+    <div class="form-grid">
+      {% for field in profile_form %}
+        {% if field.name == "description" or field.name == "proof_file" %}
+          {% include "accounts/partials/field.html" with field=field full=True %}
+        {% else %}
+          {% include "accounts/partials/field.html" with field=field %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if institution %}
+      <p class="form-help">اترك ملف الإثبات فارغاً للإبقاء على الملف الحالي.</p>
+    {% endif %}
+  {% endif %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+    <a class="btn btn-text" href="{% url 'accounts:profile' %}">إلغاء</a>
+  </div>
+</form>
+{% endblock %}

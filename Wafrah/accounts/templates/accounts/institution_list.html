@@ -1,0 +1,63 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}المؤسسات{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>المؤسسات</h1>
+  <p class="page-subtitle">مؤسسات موثقة تعرض أصولها على وفرة.</p>
+</div>
+
+<form method="get" class="toolbar" role="search">
+  <div class="form-group">
+    <label for="q" class="sr-only">اسم المؤسسة</label>
+    <input id="q" type="search" name="q" value="{{ q }}" placeholder="ابحث باسم المؤسسة...">
+  </div>
+  <div class="form-group">
+    <label for="city" class="sr-only">المدينة</label>
+    <select id="city" name="city">
+      <option value="">كل المدن</option>
+      {% for c in cities %}
+        <option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">بحث</button>
+  {% if q or city %}<a class="btn btn-text" href="{% url 'accounts:institution_list' %}">مسح</a>{% endif %}
+</form>
+
+{% if page_obj.object_list %}
+  <div class="grid">
+    {% for institution in page_obj %}
+      <article class="card institution-card">
+        <div class="institution-logo" aria-hidden="true">{{ institution.name|slice:":1" }}</div>
+        <div class="card-body">
+          <h2 class="card-title">
+            <a href="{% url 'accounts:institution' institution.pk %}">{{ institution.name }}</a>
+          </h2>
+          <span class="card-meta">{{ institution.city }}</span>
+          <span class="badge badge-success">موثقة</span>
+          <p class="card-sub">{{ institution.available_count }} أصل معروض</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{% url 'accounts:institution' institution.pk %}">عرض المؤسسة</a>
+      </article>
+    {% endfor %}
+  </div>
+  {% include "accounts/partials/pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <i data-lucide="building-2"></i>
+    {% if q or city %}
+      <p>لا توجد مؤسسات تطابق بحثك.</p>
+      <a class="btn btn-secondary" href="{% url 'accounts:institution_list' %}">مسح البحث</a>
+    {% else %}
+      <p>لا توجد مؤسسات موثقة بعد.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

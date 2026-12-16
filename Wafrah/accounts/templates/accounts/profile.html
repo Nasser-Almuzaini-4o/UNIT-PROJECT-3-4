@@ -1,0 +1,70 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}الملف الشخصي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-row">
+  <div>
+    <h1>الملف الشخصي</h1>
+    <p class="page-subtitle">بيانات حسابك{% if institution %} ومؤسستك{% endif %}.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">
+    <i data-lucide="pencil"></i> تعديل الملف
+  </a>
+</div>
+
+{% if institution and institution.status == "rejected" %}
+  <p class="msg msg-error" role="status">
+    <strong>خطأ:</strong> رُفض طلب التوثيق. السبب: {{ institution.rejection_reason }}
+    — عدّل بياناتك ليُعاد طلبك للمراجعة.
+  </p>
+{% elif institution and institution.status == "pending" %}
+  <p class="msg msg-warning" role="status">
+    <strong>تنبيه:</strong> حسابك بانتظار التوثيق. تستطيع الشراء الآن، والبيع بعد التوثيق.
+  </p>
+{% endif %}
+
+<div class="profile-grid">
+  <section class="card">
+    <h2 class="card-title">الحساب</h2>
+    <dl class="detail-list">
+      <dt>اسم المستخدم</dt><dd translate="no" class="notranslate">{{ user.username }}</dd>
+      <dt>الاسم</dt><dd>{{ user.get_full_name|default:"—" }}</dd>
+      <dt>البريد الإلكتروني</dt><dd translate="no" class="notranslate">{{ user.email|default:"—" }}</dd>
+      <dt>نوع الحساب</dt>
+      <dd>{% if institution %}مؤسسة{% elif individual %}فرد{% elif user.is_staff %}فريق المنصة{% else %}—{% endif %}</dd>
+      {% if individual %}
+        <dt>رقم الجوال</dt><dd translate="no" class="notranslate">{{ individual.phone }}</dd>
+        <dt>المدينة</dt><dd>{{ individual.city }}</dd>
+      {% endif %}
+      <dt>تاريخ الانضمام</dt><dd>{{ user.date_joined|date:"Y/m/d" }}</dd>
+    </dl>
+  </section>
+
+  {% if institution %}
+  <section class="card">
+    <div class="card-title-row">
+      <h2 class="card-title">المؤسسة</h2>
+      {% include "accounts/partials/status_badge.html" with status=institution.status label=institution.get_status_display %}
+    </div>
+    <dl class="detail-list">
+      <dt>اسم المؤسسة</dt><dd>{{ institution.name }}</dd>
+      <dt>السجل التجاري</dt><dd translate="no" class="notranslate">{{ institution.cr_number }}</dd>
+      <dt>المدينة</dt><dd>{{ institution.city }}</dd>
+      <dt>رقم الجوال</dt><dd translate="no" class="notranslate">{{ institution.phone }}</dd>
+      <dt>النبذة</dt><dd>{{ institution.description|default:"—"|linebreaksbr }}</dd>
+      <dt>ملف الإثبات</dt>
+      <dd><a href="{% url 'accounts:proof_file' institution.pk %}" target="_blank" rel="noopener">عرض الملف</a></dd>
+    </dl>
+    {% if institution.status == "verified" %}
+      <a class="btn btn-text" href="{% url 'accounts:institution' institution.pk %}">صفحة المؤسسة العامة</a>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

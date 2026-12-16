@@ -59,3 +59,18 @@ def archive_asset(asset):
     if not updated:
         raise ValidationError("لا يمكن أرشفة أصل محجوز أو مباع.")
     asset.status = S.ARCHIVED
+
+
+
+
+def public_assets():
+    """الأصول الظاهرة للعامة: available فقط، بدون الأصول التي مزادها بانتظار قرار البائع.
+    تعمل قبل وبعد وجود موديل Auction."""
+    from django.apps import apps
+
+    qs = Asset.objects.filter(status=S.AVAILABLE)
+    try:
+        apps.get_model("auctions", "Auction")
+    except LookupError:
+        return qs
+    return qs.exclude(auction__status="awaiting_decision")

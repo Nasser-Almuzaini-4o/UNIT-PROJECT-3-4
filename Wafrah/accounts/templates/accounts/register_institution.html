@@ -1,0 +1,46 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}تسجيل مؤسسة{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap auth-wrap-wide">
+  <div class="page-header">
+    <h1>إنشاء حساب مؤسسة</h1>
+    <p class="page-subtitle">يبدأ حسابك بانتظار التوثيق، وتستطيع البيع بعد موافقة فريق المنصة.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card form" novalidate>
+    {% csrf_token %}
+    {{ user_form.non_field_errors }}
+    {{ profile_form.non_field_errors }}
+
+    <h2 class="form-section-title">بيانات الدخول</h2>
+    <div class="form-grid">
+      {% include "accounts/partials/field.html" with field=user_form.username %}
+      {% include "accounts/partials/field.html" with field=user_form.email %}
+      {% include "accounts/partials/field.html" with field=user_form.password1 %}
+      {% include "accounts/partials/field.html" with field=user_form.password2 %}
+    </div>
+
+    <h2 class="form-section-title">بيانات المؤسسة</h2>
+    <div class="form-grid">
+      {% include "accounts/partials/field.html" with field=profile_form.name %}
+      {% include "accounts/partials/field.html" with field=profile_form.cr_number %}
+      {% include "accounts/partials/field.html" with field=profile_form.city %}
+      {% include "accounts/partials/field.html" with field=profile_form.phone %}
+      {% include "accounts/partials/field.html" with field=profile_form.description full=True %}
+      {% include "accounts/partials/field.html" with field=profile_form.proof_file full=True %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+      <a class="btn btn-text" href="{% url 'accounts:register' %}">رجوع</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

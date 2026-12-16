@@ -1,0 +1,36 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}تسجيل فرد{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="page-header">
+    <h1>إنشاء حساب فرد</h1>
+    <p class="page-subtitle">الحقول المعلّمة بـ * إجبارية.</p>
+  </div>
+
+  <form method="post" class="card form" novalidate>
+    {% csrf_token %}
+    {{ user_form.non_field_errors }}
+    <div class="form-grid">
+      {% include "accounts/partials/field.html" with field=user_form.username %}
+      {% include "accounts/partials/field.html" with field=user_form.email %}
+      {% include "accounts/partials/field.html" with field=user_form.password1 %}
+      {% include "accounts/partials/field.html" with field=user_form.password2 %}
+      {% include "accounts/partials/field.html" with field=profile_form.phone %}
+      {% include "accounts/partials/field.html" with field=profile_form.city %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+      <a class="btn btn-text" href="{% url 'accounts:register' %}">رجوع</a>
+    </div>
+  </form>
+
+  <p class="auth-switch">لديك حساب؟ <a href="{% url 'accounts:login' %}">تسجيل الدخول</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}مراجعة {{ institution.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-row">
+  <div>
+    <h1>مراجعة: {{ institution.name }}</h1>
+    <p class="page-subtitle">سُجّلت في {{ institution.created_at|date:"Y/m/d" }}</p>
+  </div>
+  {% include "accounts/partials/status_badge.html" with status=institution.status label=institution.get_status_display %}
+</div>
+
+<div class="profile-grid">
+  <section class="card">
+    <h2 class="card-title">بيانات المؤسسة</h2>
+    <dl class="detail-list">
+      <dt>اسم المؤسسة</dt><dd>{{ institution.name }}</dd>
+      <dt>السجل التجاري</dt><dd translate="no" class="notranslate">{{ institution.cr_number }}</dd>
+      <dt>المدينة</dt><dd>{{ institution.city }}</dd>
+      <dt>رقم الجوال</dt><dd translate="no" class="notranslate">{{ institution.phone }}</dd>
+      <dt>اسم المستخدم</dt><dd translate="no" class="notranslate">{{ institution.user.username }}</dd>
+      <dt>البريد الإلكتروني</dt><dd translate="no" class="notranslate">{{ institution.user.email }}</dd>
+      <dt>النبذة</dt><dd>{{ institution.description|default:"—"|linebreaksbr }}</dd>
+      {% if institution.status == "verified" %}
+        <dt>وُثّقت بواسطة</dt><dd>{{ institution.verified_by.username|default:"—" }} · {{ institution.verified_at|date:"Y/m/d H:i" }}</dd>
+      {% elif institution.status == "rejected" %}
+        <dt>سبب الرفض</dt><dd>{{ institution.rejection_reason }}</dd>
+      {% endif %}
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">ملف الإثبات</h2>
+    <p class="card-sub">ملف خاص لا يظهر إلا لصاحب المؤسسة وفريق التوثيق.</p>
+    <a class="btn btn-secondary" href="{% url 'accounts:proof_file' institution.pk %}" target="_blank" rel="noopener">
+      <i data-lucide="file-text"></i> فتح الملف
+    </a>
+  </section>
+</div>
+
+{% if institution.status == "pending" %}
+  <form method="post" class="card form decision-form" novalidate>
+    {% csrf_token %}
+    <h2 class="form-section-title">القرار</h2>
+    {% include "accounts/partials/field.html" with field=form.reason full=True %}
+    <p class="form-help">سبب الرفض إجباري عند الرفض، ويظهر للمؤسسة في ملفها.</p>
+    <div class="form-actions">
+      <button type="submit" name="decision" value="approve" class="btn btn-primary">قبول وتوثيق</button>
+      <button type="submit" name="decision" value="reject" class="btn btn-danger">رفض الطلب</button>
+      <a class="btn btn-text" href="{% url 'accounts:verification_list' %}">رجوع</a>
+    </div>
+  </form>
+{% else %}
+  <p><a class="btn btn-text" href="{% url 'accounts:verification_list' %}">رجوع للقائمة</a></p>
+{% endif %}
+{% endblock %}

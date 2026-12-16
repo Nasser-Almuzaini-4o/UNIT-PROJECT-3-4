@@ -1,0 +1,70 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}{{ institution.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="card institution-header">
+  <div class="institution-logo institution-logo-lg" aria-hidden="true">{{ institution.name|slice:":1" }}</div>
+  <div>
+    <div class="card-title-row">
+      <h1>{{ institution.name }}</h1>
+      {% include "accounts/partials/status_badge.html" with status=institution.status label=institution.get_status_display %}
+    </div>
+    <p class="card-meta">
+      <i data-lucide="map-pin"></i> {{ institution.city }}
+      · <i data-lucide="phone"></i> <span translate="no" class="notranslate">{{ institution.phone }}</span>
+    </p>
+    {% if institution.description %}<p>{{ institution.description|linebreaksbr }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>الأصول المعروضة</h2>
+  </div>
+
+  {% if assets %}
+    <div class="grid">
+      {% for asset in assets %}
+        {% url 'assets:detail' asset.pk as asset_url %}
+        <article class="card asset-card">
+          {% with image=asset.assetimage_set.all.0 %}
+            {% if image %}
+              <a class="card-media" href="{{ asset_url|default:'#' }}"><img src="{{ image.image.url }}" alt="{{ asset.title }}" loading="lazy"></a>
+            {% else %}
+              <div class="card-media card-media-empty"><i data-lucide="image-off"></i></div>
+            {% endif %}
+          {% endwith %}
+          <div class="card-body">
+            <span class="card-meta">{{ asset.category.name }} · {{ asset.city }}</span>
+            <h3 class="card-title"><a href="{{ asset_url|default:'#' }}">{{ asset.title }}</a></h3>
+            <p class="card-sub">{{ asset.get_condition_display }} · الكمية {{ asset.quantity }}</p>
+            <div class="card-footer">
+              <div class="price">
+                {% if asset.sale_type == "direct" %}
+                  <span class="price-label">السعر</span>
+                  <span class="price-value">{{ asset.direct_price|floatformat:"0g" }} <small>ريال</small></span>
+                {% else %}
+                  <span class="price-label">طريقة البيع</span>
+                  <span class="price-value">مزاد</span>
+                {% endif %}
+              </div>
+              {% if asset_url %}<a class="btn btn-secondary btn-sm" href="{{ asset_url }}">التفاصيل</a>{% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i data-lucide="package-open"></i>
+      <p>لا توجد أصول معروضة لهذه المؤسسة حالياً.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
