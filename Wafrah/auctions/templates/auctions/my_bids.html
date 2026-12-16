@@ -1,0 +1,100 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}مزايداتي{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'auctions/css/auctions.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'auctions:list' as list_url %}
+{% url 'orders:list' as orders_url %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>مزايداتي</h1>
+    <p class="page-subtitle">المزادات التي شاركت فيها ووضعك في كل منها.</p>
+  </div>
+</div>
+
+{# Tabs #}
+<nav class="tabs" aria-label="تصنيف المزايدات">
+  <a class="tab{% if tab == 'open' %} tab-active{% endif %}" href="?tab=open"
+     {% if tab == 'open' %}aria-current="page"{% endif %}>الجارية</a>
+  <a class="tab{% if tab == 'closed' %} tab-active{% endif %}" href="?tab=closed"
+     {% if tab == 'closed' %}aria-current="page"{% endif %}>المنتهية</a>
+</nav>
+
+{# Won notice #}
+{% if won_any and orders_url %}
+  <p class="msg msg-success">
+    <strong>نجاح:</strong> فزت بمزاد، وتم إنشاء طلب بانتظار الدفع.
+    <a href="{{ orders_url }}">اذهب إلى طلباتي</a>
+  </p>
+{% endif %}
+
+{# Results #}
+{% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الأصل</th>
+          <th>المزاد</th>
+          <th class="cell-num">أعلى مزايدة (ريال)</th>
+          <th class="cell-num">مزايدتي (ريال)</th>
+          <th>وضعي</th>
+          <th>{% if tab == "open" %}ينتهي{% else %}انتهى{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for auction in page_obj %}
+          <tr{% if auction.result_class == "badge-success" %} class="row-mine"{% endif %}>
+            <td><a href="{% url 'auctions:detail' auction.pk %}">{{ auction.asset.title }}</a></td>
+            <td>{% include "auctions/partials/status_badge.html" %}</td>
+            <td class="cell-num notranslate" translate="no">{{ auction.current_amount|money }}</td>
+            <td class="cell-num notranslate" translate="no">{{ auction.my_max|money }}</td>
+            <td><span class="badge {{ auction.result_class }}">{{ auction.result_label }}</span></td>
+            <td>{{ auction.ends_at|date:"j F، H:i" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# Pagination #}
+  {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="الصفحات">
+      {% if page_obj.has_previous %}
+        <a href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}" aria-label="الصفحة السابقة">
+          <i class="icon-dir" data-lucide="chevron-right"></i>
+        </a>
+      {% endif %}
+      <span class="page-current">{{ page_obj.number }}</span>
+      <span>من {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?tab={{ tab }}&page={{ page_obj.next_page_number }}" aria-label="الصفحة التالية">
+          <i class="icon-dir" data-lucide="chevron-left"></i>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+{% else %}
+  {# Empty state #}
+  <div class="empty-state">
+    <i data-lucide="coins"></i>
+    {% if tab == "open" %}
+      <h3>لا توجد مزايدات جارية</h3>
+      <p>تصفح المزادات الجارية وقدّم أول مزايدة لك.</p>
+      {% if list_url %}<a class="btn btn-primary" href="{{ list_url }}">تصفح المزادات</a>{% endif %}
+    {% else %}
+      <h3>لا توجد مزادات منتهية</h3>
+      <p>عندما تنتهي مزادات شاركت فيها ستظهر نتائجها هنا.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

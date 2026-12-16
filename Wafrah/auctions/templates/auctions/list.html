@@ -1,0 +1,103 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}المزادات{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'auctions/css/auctions.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>المزادات</h1>
+    <p class="page-subtitle">مزادات جارية وقادمة على أصول مؤسسات موثقة.</p>
+  </div>
+</div>
+
+{# Filters #}
+<form class="toolbar" method="get" role="search">
+  <div class="form-group">
+    <label for="f-q">بحث</label>
+    <input id="f-q" type="search" name="q" value="{{ filters.q }}" placeholder="اسم الأصل أو المؤسسة">
+  </div>
+
+  <div class="form-group">
+    <label for="f-category">التصنيف</label>
+    <select id="f-category" name="category">
+      <option value="">الكل</option>
+      {% for category in categories %}
+        <option value="{{ category.slug }}"{% if category.slug == filters.category %} selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="f-status">الحالة</label>
+    <select id="f-status" name="status">
+      <option value="">الكل</option>
+      <option value="active"{% if filters.status == "active" %} selected{% endif %}>جارٍ</option>
+      <option value="scheduled"{% if filters.status == "scheduled" %} selected{% endif %}>قريباً</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="f-sort">الترتيب</label>
+    <select id="f-sort" name="sort">
+      {% for value, label in sort_options %}
+        <option value="{{ value }}"{% if value == filters.sort %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">تطبيق</button>
+    {% if has_filters %}
+      <a class="btn btn-text" href="{% url 'auctions:list' %}">مسح</a>
+    {% endif %}
+  </div>
+</form>
+
+{# Results #}
+{% if page_obj.object_list %}
+  <div class="grid">
+    {% for auction in page_obj %}
+      {% include "auctions/partials/auction_card.html" %}
+    {% endfor %}
+  </div>
+
+  {# Pagination #}
+  {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="الصفحات">
+      {% if page_obj.has_previous %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}" aria-label="الصفحة السابقة">
+          <i class="icon-dir" data-lucide="chevron-right"></i>
+        </a>
+      {% endif %}
+      <span class="page-current">{{ page_obj.number }}</span>
+      <span>من {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="الصفحة التالية">
+          <i class="icon-dir" data-lucide="chevron-left"></i>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+{% else %}
+  {# Empty state #}
+  <div class="empty-state">
+    <i data-lucide="gavel"></i>
+    {% if has_filters %}
+      <h3>لا توجد نتائج مطابقة</h3>
+      <p>جرّب كلمة بحث أخرى أو امسح الفلاتر.</p>
+    {% else %}
+      <h3>لا توجد مزادات حالياً</h3>
+      <p>تُضاف مزادات جديدة من المؤسسات باستمرار، تابعنا قريباً.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

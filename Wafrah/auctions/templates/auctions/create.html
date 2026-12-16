@@ -1,0 +1,65 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}إنشاء مزاد{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'auctions/css/auctions.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>إنشاء مزاد</h1>
+    <p class="page-subtitle">{{ asset.title }}</p>
+  </div>
+  <a class="btn btn-text" href="{{ asset_url }}"><i class="icon-dir" data-lucide="arrow-right"></i>رجوع</a>
+</div>
+
+<div class="side-layout">
+
+  {# Form #}
+  <form class="card form" method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-group">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><i data-lucide="gavel"></i>إنشاء المزاد ونشر الأصل</button>
+      <a class="btn btn-secondary" href="{{ asset_url }}">إلغاء</a>
+    </div>
+  </form>
+
+  {# Asset summary #}
+  <aside class="card side-summary">
+    <h3>ملخص الأصل</h3>
+    <dl class="detail-list">
+      <div><dt>التصنيف</dt><dd>{{ asset.category.name }}</dd></div>
+      <div><dt>الكمية</dt><dd>{{ asset.quantity }}</dd></div>
+      <div><dt>المدينة</dt><dd>{{ asset.city }}</dd></div>
+    </dl>
+
+    {% if not has_image %}
+      <p class="msg msg-warning"><strong>تنبيه:</strong> أضف صورة واحدة على الأقل للأصل قبل إنشاء المزاد.</p>
+    {% endif %}
+
+    <p class="form-help">
+      عند إنشاء المزاد يصبح الأصل معروضاً، ولا يمكن تغيير طريقة بيعه حتى ينتهي المزاد أو يُلغى.
+      يمكنك إلغاء المزاد ما دام بدون مزايدات.
+    </p>
+  </aside>
+</div>
+
+{% endblock %}
