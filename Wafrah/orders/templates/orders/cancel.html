@@ -1,0 +1,41 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}إلغاء الطلب{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>إلغاء الطلب</h1>
+    <p class="page-subtitle notranslate" translate="no">{{ order.number }}</p>
+  </div>
+</div>
+
+{# Confirm card #}
+<section class="card confirm-card">
+  <p>هل أنت متأكد من إلغاء طلب «{{ order.asset.title }}» بمبلغ <span class="notranslate" translate="no">{{ order.amount|money }}</span> ريال؟</p>
+
+  <ul class="confirm-points">
+    <li>لا يمكن التراجع عن الإلغاء.</li>
+    {% if order.source == "auction" %}
+      <li>الطلب من مزاد فزت به، وبعد الإلغاء يرجع الأصل للمؤسسة ولن يعود لك.</li>
+    {% else %}
+      <li>يعود الأصل للبيع ويمكن لغيرك شراؤه.</li>
+    {% endif %}
+  </ul>
+
+  {# Actions #}
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit"><i data-lucide="x"></i>نعم، إلغاء الطلب</button>
+    <a class="btn btn-secondary" href="{% url 'orders:detail' order.pk %}">تراجع</a>
+  </form>
+</section>
+
+{% endblock %}

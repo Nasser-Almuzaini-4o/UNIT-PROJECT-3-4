@@ -1,0 +1,12 @@
+{# Order status badge #}
+{% if order.status == "pending_payment" %}
+  <span class="badge badge-warning"><i data-lucide="clock"></i>بانتظار الدفع</span>
+{% elif order.status == "paid" %}
+  <span class="badge badge-info"><i data-lucide="credit-card"></i>مدفوع</span>
+{% elif order.status == "completed" %}
+  <span class="badge badge-success"><i data-lucide="check"></i>مكتمل</span>
+{% elif order.status == "cancelled" %}
+  <span class="badge badge-error"><i data-lucide="x"></i>ملغى</span>
+{% else %}
+  <span class="badge"><i data-lucide="timer-off"></i>انتهت المهلة</span>
+{% endif %}

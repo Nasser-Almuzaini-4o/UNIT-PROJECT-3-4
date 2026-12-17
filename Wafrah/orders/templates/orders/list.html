@@ -1,0 +1,38 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}طلباتي{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'assets:list' as assets_url %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>طلباتي</h1>
+    <p class="page-subtitle">طلبات الشراء المباشر والمزادات التي فزت بها.</p>
+  </div>
+</div>
+
+{# Tabs #}
+{% include "orders/partials/status_tabs.html" %}
+
+{# Results #}
+{% if page_obj.object_list %}
+  {% include "orders/partials/orders_table.html" with role="buyer" %}
+{% else %}
+  <div class="empty-state">
+    <i data-lucide="shopping-bag"></i>
+    <h3>لا توجد طلبات {% if status %}بهذه الحالة{% endif %}</h3>
+    <p>عند شراء أصل أو الفوز بمزاد يظهر طلبك هنا.</p>
+    {% if assets_url and not status %}
+      <a class="btn btn-primary" href="{{ assets_url }}">تصفح السوق</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}
