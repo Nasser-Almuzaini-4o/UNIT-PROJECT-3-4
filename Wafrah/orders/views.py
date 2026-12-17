@@ -13,7 +13,15 @@ from assets.models import Asset
 from auctions.services import close_expired_auctions
 
 from .models import Order
-from .services import PAYMENT_WINDOWS, buy_direct, cancel_order, expire_orders, mark_received
+from .services import (
+    PAYMENT_WINDOWS,
+    buy_direct,
+    cancel_order,
+    confirm_payment,
+    expire_orders,
+    mark_received,
+)
+from django.conf import settings
 
 
 # List settings
@@ -174,4 +182,55 @@ def received_view(request, pk):
         messages.error(request, error.messages[0])
     else:
         messages.success(request, "تم تأكيد الاستلام. حالة الطلب: مكتمل.")
+    return redirect("orders:detail", pk=order.pk)
+
+# Payment page (Moyasar form)
+@login_required
+def pay_view(request, pk):
+    refresh_states()
+    order = get_object_or_404(Order.objects.select_related("asset"), pk=pk, buyer=request.user)
+
+    # Payable check
+    if not order.is_payable:
+        messages.error(request, "لا يمكن دفع هذا الطلب. تأكد من حالته ومهلة الدفع.")
+        return redirect("orders:detail", pk=order.pk)
+    if not settings.MOYASAR_PUBLISHABLE_KEY:
+        messages.error(request, "بوابة الدفع غير مهيأة حالياً.")
+        return redirect("orders:detail", pk=order.pk)
+
+    # Form settings (all values from the server)
+    callback_url = request.build_absolute_uri(
+        reverse("orders:payment_callback", args=[order.pk])
+    )
+    context = {
+        "order": order,
+        "moyasar_config": {
+            "amount": order.amount_halalas,
+            "description": order.number,
+            "publishable_api_key": settings.MOYASAR_PUBLISHABLE_KEY,
+            "callback_url": callback_url,
+        },
+    }
+    return render(request, "orders/pay.html", context)
+
+
+# Payment callback (Moyasar redirects here with ?id=)
+@login_required
+def payment_callback_view(request, pk):
+    order = get_object_or_404(Order.objects.select_related("asset"), pk=pk, buyer=request.user)
+
+    # Payment id
+    moyasar_id = request.GET.get("id", "").strip()
+    if not moyasar_id:
+        messages.error(request, "لم تصل بيانات عملية الدفع. حاول مرة أخرى.")
+        return redirect("orders:detail", pk=order.pk)
+
+    # Verify on the server
+    try:
+        confirm_payment(order, moyasar_id)
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    else:
+        messages.success(request, "تم الدفع. حالة الطلب: مدفوع.")
+
     return redirect("orders:detail", pk=order.pk)

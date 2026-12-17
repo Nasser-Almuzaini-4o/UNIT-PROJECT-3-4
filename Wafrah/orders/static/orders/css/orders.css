@@ -41,3 +41,17 @@
 .order-actions form {
   margin: 0;
 }
+
+/* Payment form */
+.payment-card {
+  min-width: 0;
+}
+
+.payment-card h2 {
+  margin-block-end: var(--space-4);
+  font-size: var(--font-size-lg);
+}
+
+.side-summary .deadline-box {
+  margin-block-end: var(--space-1);
+}
