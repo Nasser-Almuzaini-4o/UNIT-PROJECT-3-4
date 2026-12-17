@@ -1,0 +1,188 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}الطلب {{ order.number }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'orders:pay' order.pk as pay_url %}
+{% url 'orders:list' as list_url %}
+{% url 'orders:sales' as sales_url %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>الطلب <span class="notranslate" translate="no">{{ order.number }}</span></h1>
+    <p class="page-subtitle">{{ order.asset.title }}</p>
+  </div>
+  {% if is_buyer and list_url %}
+    <a class="btn btn-text" href="{{ list_url }}"><i class="icon-dir" data-lucide="arrow-right"></i>طلباتي</a>
+  {% elif sales_url %}
+    <a class="btn btn-text" href="{{ sales_url }}"><i class="icon-dir" data-lucide="arrow-right"></i>المبيعات</a>
+  {% endif %}
+</div>
+
+<div class="side-layout">
+
+  {# Order details #}
+  <div>
+    <section class="card section">
+      <h2>تفاصيل الطلب</h2>
+      <dl class="detail-list">
+        <div><dt>رقم الطلب</dt><dd class="notranslate" translate="no">{{ order.number }}</dd></div>
+        <div><dt>الأصل</dt><dd>{{ order.asset.title }}</dd></div>
+        <div><dt>الكمية</dt><dd>{{ order.asset.quantity }}</dd></div>
+        <div>
+          <dt>المصدر</dt>
+          <dd>
+            {{ order.get_source_display }}
+            {% if order.auction_id %}
+              (<a href="{% url 'auctions:detail' order.auction_id %}">عرض المزاد</a>)
+            {% endif %}
+          </dd>
+        </div>
+        <div><dt>البائع</dt><dd>{{ order.seller.name }}، {{ order.seller.city }}</dd></div>
+        <div><dt>المشتري</dt><dd>{{ order.buyer.get_full_name|default:order.buyer.username }}</dd></div>
+        <div><dt>تاريخ الطلب</dt><dd>{{ order.created_at|date:"j F Y، H:i" }}</dd></div>
+        {% if order.paid_at %}
+          <div><dt>وقت الدفع</dt><dd>{{ order.paid_at|date:"j F Y، H:i" }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+
+    {# Pickup contacts (after payment) #}
+    {% if show_contacts %}
+      <section class="card section">
+        <h2>{% if is_buyer %}التواصل مع البائع للاستلام{% else %}بيانات المشتري للتسليم{% endif %}</h2>
+        <dl class="detail-list">
+          {% if is_buyer %}
+            <div><dt>المؤسسة</dt><dd>{{ order.seller.name }}</dd></div>
+            <div><dt>المدينة</dt><dd>{{ order.seller.city }}</dd></div>
+            <div><dt>الجوال</dt><dd class="notranslate" translate="no">{{ order.seller.phone }}</dd></div>
+            <div><dt>الإيميل</dt><dd class="notranslate" translate="no">{{ order.seller.user.email }}</dd></div>
+          {% else %}
+            <div><dt>الاسم</dt><dd>{{ order.buyer.get_full_name|default:order.buyer.username }}</dd></div>
+            <div><dt>الجوال</dt><dd class="notranslate" translate="no">{% firstof order.buyer.individualprofile.phone order.buyer.institutionprofile.phone "—" %}</dd></div>
+            <div><dt>الإيميل</dt><dd class="notranslate" translate="no">{{ order.buyer.email }}</dd></div>
+          {% endif %}
+        </dl>
+      </section>
+    {% endif %}
+
+    {# Payments #}
+    {% if payments %}
+      <section class="section">
+        <div class="section-header"><h2>عمليات الدفع</h2></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>رقم العملية</th><th class="cell-num">المبلغ (ريال)</th><th>الحالة</th><th>الوقت</th></tr>
+            </thead>
+            <tbody>
+              {% for payment in payments %}
+                <tr>
+                  <td class="notranslate" translate="no">{{ payment.moyasar_id }}</td>
+                  <td class="cell-num notranslate" translate="no">{{ payment.amount|money }}</td>
+                  <td>
+                    <span class="badge {% if payment.status == 'paid' %}badge-success{% elif payment.status == 'failed' %}badge-error{% else %}badge-warning{% endif %}">
+                      {{ payment.get_status_display }}
+                    </span>
+                  </td>
+                  <td>{{ payment.created_at|date:"j F، H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  {# Summary and actions #}
+  <aside class="card side-summary">
+    {% include "orders/partials/status_badge.html" %}
+
+    <div class="price order-amount">
+      <span class="price-label">المبلغ</span>
+      <span class="price-value notranslate" translate="no">{{ order.amount|money }} <small>ريال</small></span>
+    </div>
+
+    {# Payment deadline #}
+    {% if order.is_payable %}
+      <div class="deadline-box" data-countdown="{{ order.expires_at|date:'c' }}">
+        <span>مهلة الدفع تنتهي بعد</span>
+        <strong class="notranslate" translate="no" data-countdown-value>{{ order.expires_at|timeuntil }}</strong>
+        <small>{{ order.expires_at|date:"j F، H:i" }}</small>
+      </div>
+    {% endif %}
+
+    {# Buyer actions #}
+    <div class="order-actions">
+      {% if can_pay and pay_url %}
+        <a class="btn btn-primary btn-block" href="{{ pay_url }}"><i data-lucide="credit-card"></i>ادفع الآن</a>
+      {% endif %}
+
+      {% if can_confirm %}
+        <form method="post" action="{% url 'orders:received' order.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-success btn-block" type="submit"><i data-lucide="package-check"></i>تأكيد الاستلام</button>
+        </form>
+      {% endif %}
+
+      {% if can_cancel %}
+        <a class="btn btn-secondary btn-block" href="{% url 'orders:cancel' order.pk %}">إلغاء الطلب</a>
+      {% endif %}
+    </div>
+
+    {# Status notes #}
+    {% if order.status == "paid" %}
+      <p class="form-help">
+        {% if is_buyer %}التسليم بالاستلام من المؤسسة. بعد استلام الأصل اضغط «تأكيد الاستلام».
+        {% else %}تم الدفع. سلّم الأصل للمشتري عند حضوره للاستلام.{% endif %}
+      </p>
+    {% elif order.status == "pending_payment" and not is_buyer %}
+      <p class="form-help">الطلب بانتظار دفع المشتري قبل انتهاء المهلة.</p>
+    {% elif order.status == "expired" %}
+      <p class="form-help">انتهت مهلة الدفع وأُعيد الأصل.</p>
+    {% endif %}
+
+    <p class="form-help">الدفع في المنصة تجريبي.</p>
+  </aside>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  // Payment deadline countdown
+  (function () {
+    const box = document.querySelector("[data-countdown]");
+    if (!box) return;
+
+    const target = new Date(box.dataset.countdown).getTime();
+    const output = box.querySelector("[data-countdown-value]");
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function tick() {
+      const left = Math.floor((target - Date.now()) / 1000);
+      if (left <= 0) {
+        output.textContent = "00:00:00";
+        clearInterval(timer);
+        setTimeout(() => window.location.reload(), 1500);
+        return;
+      }
+      const hours = Math.floor(left / 3600);
+      const minutes = Math.floor((left % 3600) / 60);
+      const seconds = left % 60;
+      output.textContent = pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
+    }
+
+    tick();
+    const timer = setInterval(tick, 1000);
+  })();
+</script>
+{% endblock %}

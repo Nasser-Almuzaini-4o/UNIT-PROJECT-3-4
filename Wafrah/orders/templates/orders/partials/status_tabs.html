@@ -1,0 +1,8 @@
+{# Status tabs #}
+<nav class="tabs" aria-label="تصفية حسب الحالة">
+  {% for key, label in status_tabs %}
+    <a class="tab{% if key == status %} tab-active{% endif %}"
+       href="{% if key %}?status={{ key }}{% else %}?{% endif %}"
+       {% if key == status %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

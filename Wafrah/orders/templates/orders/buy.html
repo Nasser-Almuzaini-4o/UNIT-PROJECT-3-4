@@ -1,0 +1,46 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}تأكيد الشراء{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>تأكيد الشراء</h1>
+    <p class="page-subtitle">{{ asset.title }}</p>
+  </div>
+  <a class="btn btn-text" href="{{ asset_url }}"><i class="icon-dir" data-lucide="arrow-right"></i>رجوع</a>
+</div>
+
+{# Confirm card #}
+<section class="card confirm-card">
+  <dl class="detail-list">
+    <div><dt>الأصل</dt><dd>{{ asset.title }}</dd></div>
+    <div><dt>المؤسسة</dt><dd>{{ asset.institution.name }}</dd></div>
+    <div><dt>الكمية</dt><dd>{{ asset.quantity }}</dd></div>
+    <div><dt>المدينة</dt><dd>{{ asset.city }}</dd></div>
+    <div><dt>السعر</dt><dd class="notranslate" translate="no">{{ asset.direct_price|money }} ريال</dd></div>
+  </dl>
+
+  <ul class="confirm-points">
+    <li>تُباع الكمية كاملة، ولا يوجد شراء جزئي.</li>
+    <li>بعد التأكيد يُحجز الأصل لك، ولديك {{ payment_minutes }} دقيقة لإتمام الدفع.</li>
+    <li>إذا انتهت المهلة دون دفع يُلغى الطلب ويعود الأصل للبيع.</li>
+    <li>التسليم بالاستلام من المؤسسة بعد الدفع.</li>
+  </ul>
+
+  {# Actions #}
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit"><i data-lucide="shopping-cart"></i>تأكيد الشراء وحجز الأصل</button>
+    <a class="btn btn-secondary" href="{{ asset_url }}">تراجع</a>
+  </form>
+</section>
+
+{% endblock %}

@@ -1,11 +1,14 @@
 import logging
+import re
 from datetime import timedelta
+from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from .models import Order
+from .models import Order, Payment
 
 
 logger = logging.getLogger(__name__)
@@ -144,3 +147,133 @@ def mark_received(order):
     if order.status != Order.Status.PAID:
         raise ValidationError("يمكن تأكيد الاستلام بعد الدفع فقط.")
     return change_status(order, Order.Status.COMPLETED)
+
+
+# ==========================================================
+# Payments (Moyasar, test mode)
+# ==========================================================
+
+# Moyasar settings
+MOYASAR_PAYMENT_URL = "https://api.moyasar.com/v1/payments/{id}"
+MOYASAR_TIMEOUT = 15
+MOYASAR_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]{1,64}$")
+
+# Payment messages (section 12)
+MSG_GATEWAY_DOWN = "تعذر الاتصال ببوابة الدفع. لم تتغير حالة الطلب، حاول مرة أخرى."
+MSG_PAYMENT_FAILED = "لم تتم عملية الدفع. حالة الطلب: بانتظار الدفع، حاول مرة أخرى."
+MSG_PAYMENT_PENDING = "لم تكتمل عملية الدفع بعد. حالة الطلب: بانتظار الدفع، حاول مرة أخرى."
+MSG_MISMATCH = "بيانات الدفع لا تطابق الطلب، ولم يُعتمد الدفع."
+MSG_NEEDS_REFUND = "تم خصم المبلغ لكن الطلب لم يعد بانتظار الدفع، وسُجلت العملية للاسترجاع."
+MSG_OTHER_ORDER = "عملية الدفع هذه مرتبطة بطلب آخر."
+
+
+# Fetch payment from Moyasar (server side, secret key)
+def fetch_payment(moyasar_id):
+    import requests
+
+    if not moyasar_id or not MOYASAR_ID_PATTERN.match(moyasar_id):
+        raise ValidationError("معرّف عملية الدفع غير صالح.")
+    if not settings.MOYASAR_SECRET_KEY:
+        raise ValidationError("بوابة الدفع غير مهيأة. أضف مفاتيح ميسر في ملف .env.")
+
+    try:
+        response = requests.get(
+            MOYASAR_PAYMENT_URL.format(id=moyasar_id),
+            auth=(settings.MOYASAR_SECRET_KEY, ""),
+            timeout=MOYASAR_TIMEOUT,
+        )
+    except requests.RequestException:
+        raise ValidationError(MSG_GATEWAY_DOWN)
+
+    if response.status_code == 404:
+        raise ValidationError("لم يتم العثور على عملية الدفع.")
+    if response.status_code != 200:
+        raise ValidationError(MSG_GATEWAY_DOWN)
+
+    try:
+        return response.json()
+    except ValueError:
+        raise ValidationError(MSG_GATEWAY_DOWN)
+
+
+# Record a non-accepted payment (failed or needs refund)
+def record_payment(order, moyasar_id, data, status):
+    amount = Decimal(data.get("amount") or 0) / 100
+    try:
+        Payment.objects.get_or_create(
+            moyasar_id=moyasar_id,
+            defaults={"order": order, "amount": amount, "status": status},
+        )
+    except IntegrityError:
+        pass
+
+
+# Already recorded payment (callback opened twice)
+def check_recorded_payment(order, moyasar_id):
+    payment = Payment.objects.filter(moyasar_id=moyasar_id).first()
+    if payment is None:
+        return False
+
+    if payment.order_id != order.pk:
+        raise ValidationError(MSG_OTHER_ORDER)
+    if payment.status == Payment.Status.PAID:
+        return True
+    if payment.status == Payment.Status.NEEDS_REFUND:
+        raise ValidationError(MSG_NEEDS_REFUND)
+    raise ValidationError(MSG_PAYMENT_FAILED)
+
+
+# Confirm payment (contract)
+def confirm_payment(order, moyasar_id):
+    from assets.services import mark_sold
+
+    # Same payment again: show result only
+    if check_recorded_payment(order, moyasar_id):
+        order.refresh_from_db()
+        return order
+
+    # Verify with Moyasar
+    data = fetch_payment(moyasar_id)
+    status = data.get("status")
+
+    # Failed or not completed
+    if status == "failed":
+        record_payment(order, moyasar_id, data, Payment.Status.FAILED)
+        raise ValidationError(MSG_PAYMENT_FAILED)
+    if status != "paid":
+        raise ValidationError(MSG_PAYMENT_PENDING)
+
+    # Payment belongs to this order
+    if data.get("description") != order.number:
+        raise ValidationError(MSG_MISMATCH)
+
+    # Amount and currency (changed in browser = not accepted)
+    if data.get("amount") != order.amount_halalas or data.get("currency") != "SAR":
+        record_payment(order, moyasar_id, data, Payment.Status.NEEDS_REFUND)
+        raise ValidationError(MSG_MISMATCH)
+
+    # Order no longer payable
+    order.refresh_from_db()
+    if not order.is_payable:
+        record_payment(order, moyasar_id, data, Payment.Status.NEEDS_REFUND)
+        raise ValidationError(MSG_NEEDS_REFUND)
+
+    # Accept: payment, order paid, asset sold
+    try:
+        with transaction.atomic():
+            Payment.objects.create(
+                order=order, moyasar_id=moyasar_id, amount=order.amount, status=Payment.Status.PAID
+            )
+            change_status(order, Order.Status.PAID, paid_at=timezone.now())
+            mark_sold(order.asset)
+    except IntegrityError:
+        # Recorded by a parallel request
+        if check_recorded_payment(order, moyasar_id):
+            order.refresh_from_db()
+            return order
+        raise ValidationError(MSG_PAYMENT_FAILED)
+    except ValidationError:
+        record_payment(order, moyasar_id, data, Payment.Status.NEEDS_REFUND)
+        raise ValidationError(MSG_NEEDS_REFUND)
+
+    return order

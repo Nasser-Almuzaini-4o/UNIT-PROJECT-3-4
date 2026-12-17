@@ -1823,6 +1823,132 @@ input[type="radio"] {
   background: var(--color-primary);
   color: var(--on-primary);
 }
+/* ==========================================================
+   17b. Shared page patterns
+   ========================================================== */
+
+/* Detail list (dt / dd pairs) */
+.detail-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+
+.detail-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.detail-list dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.detail-list dd {
+  margin: 0;
+  font-weight: var(--font-medium);
+  text-align: end;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.tab {
+  margin-block-end: -1px;
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 2px solid transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab-active,
+.tab-active:hover {
+  border-block-end-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.tabs + .msg {
+  margin-block-end: var(--space-4);
+  box-shadow: none;
+}
+
+/* Confirm card */
+.confirm-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+}
+
+.confirm-card p {
+  margin: 0;
+}
+
+.confirm-points {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* Main content with side summary */
+.side-layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.side-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-self: start;
+}
+
+.side-summary h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.side-summary .msg {
+  box-shadow: none;
+}
+
+/* Highlighted table row */
+.row-mine td {
+  background: var(--color-primary-soft);
+}
+
+/* Tablet */
+@media (min-width: 600px) {
+  .card > .detail-list {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--space-6);
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .side-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+
 
 /* ==========================================================
    18. Component breakpoints
