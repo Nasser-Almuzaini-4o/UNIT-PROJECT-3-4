@@ -1,0 +1,58 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_edit %}تعديل {{ asset.title }}{% else %}إضافة أصل{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/css/assets.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if is_edit %}تعديل الأصل{% else %}إضافة أصل{% endif %}</h1>
+  <p class="page-subtitle">
+    {% if is_edit %}{{ asset.title }} · {{ asset.get_status_display }}{% else %}يُحفظ الأصل كمسودة، ثم تنشره أو تنشئ له مزاداً.{% endif %}
+  </p>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card form" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+
+  <h2 class="form-section-title">بيانات الأصل</h2>
+  <div class="form-grid">
+    {% include "accounts/partials/field.html" with field=form.title %}
+    {% include "accounts/partials/field.html" with field=form.category %}
+    {% include "accounts/partials/field.html" with field=form.description full=True %}
+    {% include "accounts/partials/field.html" with field=form.quantity %}
+    {% include "accounts/partials/field.html" with field=form.condition %}
+    {% include "accounts/partials/field.html" with field=form.depreciation_percent %}
+    {% include "accounts/partials/field.html" with field=form.city %}
+  </div>
+
+  <h2 class="form-section-title">طريقة البيع</h2>
+  <div class="form-grid">
+    {% include "accounts/partials/field.html" with field=form.sale_type %}
+    {% include "accounts/partials/field.html" with field=form.direct_price %}
+  </div>
+
+  <h2 class="form-section-title">الصور</h2>
+  {% if is_edit and images %}
+    <div class="image-manager">
+      {% for image in images %}
+        <label class="image-tile">
+          <img src="{{ image.image.url }}" alt="صورة {{ forloop.counter }}" loading="lazy">
+          <span class="form-check"><input type="checkbox" name="remove_images" value="{{ image.pk }}"> حذف</span>
+        </label>
+      {% endfor %}
+    </div>
+    <p class="form-help">الصور المحددة تُحذف عند الحفظ.</p>
+  {% endif %}
+  {% include "accounts/partials/field.html" with field=image_form.images full=True %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if is_edit %}حفظ التعديلات{% else %}حفظ كمسودة{% endif %}</button>
+    <a class="btn btn-text" href="{% if is_edit %}{% url 'assets:detail' asset.pk %}{% else %}{% url 'assets:mine' %}{% endif %}">إلغاء</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}أصولي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/css/assets.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-row">
+  <div>
+    <h1>أصولي</h1>
+    <p class="page-subtitle">كل أصول مؤسستك بجميع حالاتها.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'assets:create' %}"><i data-lucide="plus"></i> إضافة أصل</a>
+</div>
+
+<nav class="tabs" aria-label="حالة الأصول">
+  {% for value, label, count in tabs %}
+    <a class="tab{% if value == status %} tab-active{% endif %}" href="{% if value %}?status={{ value }}{% else %}{% url 'assets:mine' %}{% endif %}"
+       {% if value == status %}aria-current="page"{% endif %}>{{ label }} <span class="tab-count">{{ count }}</span></a>
+  {% endfor %}
+</nav>
+
+{% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">الأصل</th>
+          <th scope="col">طريقة البيع</th>
+          <th scope="col">الحالة</th>
+          <th scope="col">السعر</th>
+          <th scope="col">آخر تحديث</th>
+          <th scope="col"><span class="sr-only">إجراء</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for asset in page_obj %}
+          <tr>
+            <td>
+              <a class="asset-cell" href="{% url 'assets:detail' asset.pk %}">
+                {% with image=asset.assetimage_set.all.0 %}
+                  {% if image %}<img src="{{ image.image.url }}" alt="" loading="lazy">{% else %}<span class="thumb-empty"><i data-lucide="image-off"></i></span>{% endif %}
+                {% endwith %}
+                <span>{{ asset.title }}<small class="card-meta">{{ asset.category.name }}</small></span>
+              </a>
+            </td>
+            <td>{{ asset.get_sale_type_display }}</td>
+            <td>{% include "assets/partials/status_badge.html" %}</td>
+            <td>{% if asset.list_price %}{{ asset.list_price|money }} ريال{% else %}—{% endif %}</td>
+            <td>{{ asset.updated_at|date:"Y/m/d" }}</td>
+            <td><a class="btn btn-secondary btn-sm" href="{% url 'assets:detail' asset.pk %}">إدارة</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "accounts/partials/pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <i data-lucide="package-plus"></i>
+    {% if status %}
+      <p>لا توجد أصول بهذه الحالة.</p>
+    {% else %}
+      <p>لم تضف أي أصل بعد.</p>
+      <a class="btn btn-primary" href="{% url 'assets:create' %}">أضف أول أصل</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

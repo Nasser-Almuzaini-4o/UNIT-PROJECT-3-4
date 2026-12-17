@@ -1,0 +1,1 @@
+<span class="badge{% if asset.status == 'available' %} badge-success{% elif asset.status == 'reserved' %} badge-warning{% elif asset.status == 'sold' %} badge-info{% endif %}">{{ asset.get_status_display }}</span>

@@ -1,0 +1,16 @@
+{% extends "main/base.html" %}
+
+{% block title %}أرشفة أصل مخالف{% endblock %}
+
+{% block content %}
+<section class="card confirm-card">
+  <h1>أرشفة أصل مخالف؟</h1>
+  <p><strong>{{ asset.title }}</strong> — {{ asset.institution.name }}</p>
+  <p>سيختفي الأصل من السوق، ولا تستطيع المؤسسة تعديله بعد الأرشفة.</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">نعم، أرشفة</button>
+    <a class="btn btn-secondary" href="{% url 'assets:detail' asset.pk %}">إلغاء</a>
+  </form>
+</section>
+{% endblock %}

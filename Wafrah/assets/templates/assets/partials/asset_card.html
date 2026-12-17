@@ -1,0 +1,23 @@
+{% load wafrah_filters %}
+{% url 'assets:detail' asset.pk as detail_url %}
+<article class="card asset-card">
+  {% with image=asset.assetimage_set.all.0 %}
+    {% if image %}
+      <a class="card-media" href="{{ detail_url }}"><img src="{{ image.image.url }}" alt="{{ asset.title }}" loading="lazy"></a>
+    {% else %}
+      <a class="card-media card-media-empty" href="{{ detail_url }}" aria-label="{{ asset.title }}"><i data-lucide="image-off"></i></a>
+    {% endif %}
+  {% endwith %}
+  <div class="card-body">
+    <span class="card-meta">{{ asset.category.name }} · {{ asset.city }}</span>
+    <h3 class="card-title"><a href="{{ detail_url }}">{{ asset.title }}</a></h3>
+    <p class="card-sub">{{ asset.institution.name }}</p>
+    <div class="card-footer">
+      <div class="price">
+        <span class="price-label">{% if asset.sale_type == "auction" %}يبدأ من{% else %}السعر{% endif %}</span>
+        <span class="price-value">{% if asset.list_price %}{{ asset.list_price|money }} <small>ريال</small>{% else %}—{% endif %}</span>
+      </div>
+      <span class="badge {% if asset.sale_type == 'auction' %}badge-info{% else %}badge-success{% endif %}">{{ asset.get_sale_type_display }}</span>
+    </div>
+  </div>
+</article>

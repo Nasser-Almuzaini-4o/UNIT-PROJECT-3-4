@@ -13,8 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from assets.services import public_assets
-
+from assets.services import public_assets, with_list_price
 from . import services
 from .forms import (
     IndividualProfileForm,
@@ -179,10 +178,10 @@ def institution_detail(request, pk):
         if not (is_owner or request.user.has_perm("accounts.verify_institution")):
             raise Http404
     assets = (
-        public_assets()
-        .filter(institution=institution)
-        .select_related("category")
-        .prefetch_related("assetimage_set")[:12]
+        with_list_price(public_assets().filter(institution=institution))
+        .select_related("category", "institution")
+        .prefetch_related("assetimage_set")
+        .order_by("-created_at")[:12]
     )
     return render(request, "accounts/institution_detail.html", {
         "institution": institution,

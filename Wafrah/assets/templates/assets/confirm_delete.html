@@ -1,0 +1,20 @@
+{% extends "main/base.html" %}
+
+{% block title %}{% if will_archive %}أرشفة{% else %}حذف{% endif %} {{ asset.title }}{% endblock %}
+
+{% block content %}
+<section class="card confirm-card">
+  <h1>{% if will_archive %}أرشفة الأصل؟{% else %}حذف الأصل؟{% endif %}</h1>
+  <p><strong>{{ asset.title }}</strong></p>
+  {% if will_archive %}
+    <p>للأصل سجل سابق (مزاد أو طلب)، لذلك سيُؤرشف بدل حذفه: يختفي من السوق ويبقى سجله محفوظاً.</p>
+  {% else %}
+    <p>سيُحذف الأصل وصوره نهائياً، ولا يمكن التراجع.</p>
+  {% endif %}
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">{% if will_archive %}نعم، أرشفة{% else %}نعم، حذف نهائي{% endif %}</button>
+    <a class="btn btn-secondary" href="{% url 'assets:detail' asset.pk %}">إلغاء</a>
+  </form>
+</section>
+{% endblock %}

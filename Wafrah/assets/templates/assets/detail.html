@@ -1,0 +1,135 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}{{ asset.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/css/assets.css' %}">
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="مسار الصفحة">
+  <a href="{% url 'assets:list' %}">السوق</a> /
+  <a href="{% url 'assets:list' %}?category={{ asset.category.slug }}">{{ asset.category.name }}</a> /
+  <span aria-current="page">{{ asset.title }}</span>
+</nav>
+
+<div class="asset-detail">
+  <section class="asset-gallery" aria-label="صور الأصل">
+    {% if images %}
+      {% with main=images.0 %}
+        <a class="gallery-main" href="{{ main.image.url }}" target="_blank" rel="noopener">
+          <img src="{{ main.image.url }}" alt="{{ asset.title }}">
+        </a>
+      {% endwith %}
+      {% if images|length > 1 %}
+        <div class="gallery-thumbs">
+          {% for image in images|slice:"1:" %}
+            <a href="{{ image.image.url }}" target="_blank" rel="noopener">
+              <img src="{{ image.image.url }}" alt="صورة {{ forloop.counter|add:1 }} من {{ asset.title }}" loading="lazy">
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="gallery-main card-media-empty"><i data-lucide="image-off"></i><span>لا توجد صور</span></div>
+    {% endif %}
+  </section>
+
+  <section class="card asset-info">
+    <div class="badge-row">
+      <span class="badge {% if asset.sale_type == 'auction' %}badge-info{% else %}badge-success{% endif %}">{{ asset.get_sale_type_display }}</span>
+      {% include "assets/partials/status_badge.html" %}
+    </div>
+    <h1>{{ asset.title }}</h1>
+    <a class="asset-institution" href="{% url 'accounts:institution' asset.institution.pk %}">
+      <i data-lucide="building-2"></i> {{ asset.institution.name }}
+    </a>
+
+    <dl class="detail-list">
+      <dt>التصنيف</dt><dd>{{ asset.category.name }}</dd>
+      <dt>الحالة</dt><dd>{{ asset.get_condition_display }}</dd>
+      <dt>نسبة الإهلاك</dt><dd>{{ asset.depreciation_percent }}%</dd>
+      <dt>الكمية</dt><dd>{{ asset.quantity }} (تُباع كاملة)</dd>
+      <dt>المدينة</dt><dd>{{ asset.city }}</dd>
+      <dt>التسليم</dt><dd>استلام من المؤسسة</dd>
+    </dl>
+
+    <div class="buy-box">
+      {% if asset.sale_type == "direct" %}
+        <div class="price">
+          <span class="price-label">السعر للكمية كاملة</span>
+          <span class="price-value price-lg">{{ asset.direct_price|money }} <small>ريال</small></span>
+        </div>
+        {% if can_buy %}
+          {% url 'orders:buy' asset.pk as buy_url %}
+          {% if not user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">سجّل الدخول للشراء</a>
+          {% elif buy_url %}
+            <a class="btn btn-primary" href="{{ buy_url }}">شراء الآن</a>
+          {% else %}
+            <span class="btn btn-primary btn-disabled" aria-disabled="true">الشراء غير متاح حالياً</span>
+          {% endif %}
+        {% endif %}
+      {% elif auction %}
+        <div class="price">
+          <span class="price-label">{% if auction.current_amount %}أعلى مزايدة{% else %}سعر البداية{% endif %}</span>
+          <span class="price-value price-lg">{{ auction.current_amount|default:auction.start_price|money }} <small>ريال</small></span>
+        </div>
+        <div class="auction-link">
+          {% include "auctions/partials/status_badge.html" %}
+          <a class="btn btn-primary" href="{% url 'auctions:detail' auction.pk %}">صفحة المزاد</a>
+        </div>
+      {% else %}
+        <p class="card-sub">لا يوجد مزاد مفتوح لهذا الأصل حالياً.</p>
+      {% endif %}
+    </div>
+
+    {% if asset.status == "reserved" %}
+      <p class="msg msg-warning" role="status"><strong>تنبيه:</strong> الأصل محجوز حالياً بانتظار الدفع.</p>
+    {% elif asset.status == "sold" %}
+      <p class="msg msg-info" role="status"><strong>معلومة:</strong> تم بيع هذا الأصل.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card section">
+  <h2 class="card-title">الوصف</h2>
+  <p>{{ asset.description|linebreaksbr }}</p>
+</section>
+
+{% if is_owner or can_moderate %}
+  <section class="card owner-actions">
+    <h2 class="card-title">{% if is_owner %}إدارة الأصل{% else %}الإشراف{% endif %}</h2>
+    <div class="action-row">
+      {% if can_edit %}
+        <a class="btn btn-secondary" href="{% url 'assets:edit' asset.pk %}"><i data-lucide="pencil"></i> تعديل</a>
+      {% endif %}
+      {% if can_publish %}
+        <form method="post" action="{% url 'assets:publish' asset.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> نشر</button>
+        </form>
+      {% endif %}
+      {% if can_create_auction %}
+        {% url 'auctions:create' asset.pk as create_auction_url %}
+        {% if create_auction_url %}
+          <a class="btn btn-primary" href="{{ create_auction_url }}"><i data-lucide="gavel"></i> إنشاء مزاد</a>
+        {% endif %}
+      {% endif %}
+      {% if can_remove %}
+        <a class="btn btn-danger" href="{% url 'assets:delete' asset.pk %}"><i data-lucide="trash-2"></i> حذف</a>
+      {% endif %}
+      {% if can_moderate %}
+        <a class="btn btn-danger" href="{% url 'assets:moderate' asset.pk %}"><i data-lucide="archive"></i> أرشفة مخالف</a>
+      {% endif %}
+    </div>
+    {% if is_owner and asset.status == "draft" %}
+      <p class="form-help">
+        {% if asset.sale_type == "direct" %}المسودة لا تظهر للمشترين. انشرها بعد إضافة صورة واحدة على الأقل.
+        {% else %}المسودة لا تظهر للمشترين. أنشئ مزاداً لنشرها، بعد إضافة صورة واحدة على الأقل.{% endif %}
+      </p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
