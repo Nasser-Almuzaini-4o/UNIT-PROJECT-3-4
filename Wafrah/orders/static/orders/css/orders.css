@@ -55,3 +55,21 @@
 .side-summary .deadline-box {
   margin-block-end: var(--space-1);
 }
+
+/* Invoice box */
+.invoice-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.invoice-box h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.invoice-box form {
+  margin: 0;
+}
