@@ -1,0 +1,91 @@
+/* dashboard: تنسيقات لوحة التحكم فقط. متغيرات main.css فقط، بدون Hex. */
+
+.dash-section { margin-bottom: var(--space-8); }
+.dash-section .section-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.dash-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 1024px) {
+  .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+.dash-panel { margin-bottom: var(--space-4); }
+.dash-grid .dash-panel { margin-bottom: 0; }
+.dash-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.dash-panel-header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-semibold);
+}
+
+.dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.dash-list li:first-child { border-top: 0; padding-top: 0; }
+.dash-list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.dash-list strong { overflow-wrap: anywhere; }
+.dash-list .badge { align-self: flex-start; }
+.dash-deadline { color: var(--color-warning-text); }
+
+.dash-empty { margin: 0; color: var(--color-text-muted); }
+
+.status-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+.status-tiles a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-secondary);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+}
+.status-tiles a:hover,
+.status-tiles a:focus-visible { border-color: var(--color-primary); }
+.tile-count { font-size: var(--font-size-lg); font-weight: var(--font-bold); }
