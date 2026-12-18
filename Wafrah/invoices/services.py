@@ -136,7 +136,7 @@ def send_invoice(invoice):
             message.attach_alternative(html_body, "text/html")
             message.attach(f"{invoice.number}.pdf", pdf_bytes, "application/pdf")
             message.send()
-    except (smtplib.SMTPException, OSError) as error:
+    except (smtplib.SMTPException, OSError, ValueError) as error:
         logger.error("Invoice email failed for %s: %s", invoice.number, error)
         return False
 
