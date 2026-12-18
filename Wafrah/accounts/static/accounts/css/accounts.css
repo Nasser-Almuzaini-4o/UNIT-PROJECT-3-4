@@ -1,5 +1,6 @@
-/* accounts: تنسيقات صفحات الحسابات فقط. متغيرات main.css فقط، بدون Hex. */
+/* accounts: تنسيقات صفحات الحسابات فقط. متغيرات main.css فقط، بدون Hex.*/
 
+/* ---------- التسجيل والدخول ---------- */
 .auth-wrap { max-width: 720px; margin-inline: auto; }
 .auth-wrap-wide { max-width: 880px; }
 .auth-wrap-narrow { max-width: 440px; }
@@ -37,21 +38,7 @@
 .account-type-card h2 { margin: 0; font-size: var(--font-size-lg); }
 .account-type-card p { margin: 0; color: var(--color-text-secondary); flex: 1; }
 
-.form-section-title {
-  margin: var(--space-6) 0 var(--space-3);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-semibold);
-}
-.form-section-title:first-of-type { margin-top: 0; }
-
-.page-header-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
+/* ---------- الملف الشخصي والمراجعة ---------- */
 .profile-grid {
   display: grid;
   gap: var(--space-4);
@@ -68,14 +55,20 @@
   gap: var(--space-3);
 }
 
-.detail-list {
-  display: grid;
-  grid-template-columns: minmax(110px, auto) 1fr;
-  gap: var(--space-2) var(--space-4);
-  margin: var(--space-4) 0;
+.staff-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
-.detail-list dt { color: var(--color-text-muted); font-size: var(--font-size-sm); }
-.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.staff-panel .card-sub { margin: 0; }
+
+.decision-form { margin-top: var(--space-2); }
+
+/* ---------- المؤسسات ---------- */
+.institution-card .card-body { padding: 0; }
 
 .institution-header {
   display: flex;
@@ -90,38 +83,3 @@
   font-size: var(--font-size-xl);
   flex: none;
 }
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  padding-inline: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-}
-.tab-active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  color: var(--color-text);
-  font-weight: var(--font-semibold);
-}
-.tab-count {
-  min-width: 24px;
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-secondary);
-  font-size: var(--font-size-xs);
-  text-align: center;
-}
-
-.decision-form { margin-top: var(--space-2); }
