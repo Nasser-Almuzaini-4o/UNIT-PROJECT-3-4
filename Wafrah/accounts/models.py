@@ -59,3 +59,17 @@ class InstitutionProfile(models.Model):
     @property
     def is_verified(self):
         return self.status == self.Status.VERIFIED
+    
+
+class EmailVerification(models.Model):
+    """كود تحقق البريد لحساب جديد. الكود محفوظ مشفّراً، ويُحذف بعد الاستخدام."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    sent_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"تحقق بريد: {self.user.username}"

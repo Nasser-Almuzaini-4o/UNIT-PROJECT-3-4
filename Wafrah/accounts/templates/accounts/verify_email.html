@@ -1,0 +1,35 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}تأكيد البريد{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap auth-wrap-narrow">
+  <div class="page-header">
+    <div>
+      <h1>تأكيد البريد الإلكتروني</h1>
+      <p class="page-subtitle">أرسلنا كوداً من 6 أرقام إلى <span translate="no" class="notranslate">{{ masked_email }}</span></p>
+    </div>
+  </div>
+
+  <form method="post" class="card form verify-card" novalidate>
+    {% csrf_token %}
+    <span class="verify-icon" aria-hidden="true"><i data-lucide="mail-check"></i></span>
+    {% include "accounts/partials/field.html" with field=form.code %}
+    <p class="form-help">الكود صالح لمدة 10 دقائق. تحقق من مجلد الرسائل غير المرغوبة إذا لم يصلك.</p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-block">تأكيد</button>
+    </div>
+  </form>
+
+  <form method="post" action="{% url 'accounts:resend_code' %}" class="verify-resend">
+    {% csrf_token %}
+    <span>لم يصلك الكود؟</span>
+    <button type="submit" class="btn btn-text">إرسال كود جديد</button>
+  </form>
+</section>
+{% endblock %}

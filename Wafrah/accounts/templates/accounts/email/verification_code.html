@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>كود التحقق</title></head>
+<body style="margin:0;padding:24px;background:#F5F7F6;font-family:Tahoma,Arial,sans-serif;color:#1F2937;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:#FFFFFF;border:1px solid #E3EAE7;border-radius:14px;">
+          <tr>
+            <td style="padding:24px 28px;border-bottom:1px solid #E3EAE7;text-align:right;">
+              <span style="font-size:20px;font-weight:bold;color:#0F6857;">وفرة</span>
+              <span style="font-size:12px;color:#4B5B64;letter-spacing:2px;"> WAFRAH</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;text-align:right;font-size:15px;line-height:1.8;">
+              <p style="margin:0 0 12px;">مرحباً {{ user.first_name|default:user.username }}،</p>
+              <p style="margin:0 0 20px;">استخدم الكود التالي لتأكيد بريدك وتفعيل حسابك:</p>
+              <div dir="ltr" style="margin:0 0 20px;padding:16px;background:#EAF3EF;border-radius:10px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:10px;color:#0F6857;font-family:'Courier New',monospace;">{{ code }}</div>
+              <p style="margin:0 0 8px;color:#4B5B64;font-size:14px;">الكود صالح لمدة {{ minutes }} دقائق، ويُستخدم مرة واحدة.</p>
+              <p style="margin:0;color:#4B5B64;font-size:14px;">إذا لم تطلب هذا الكود، تجاهل هذه الرسالة.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px;border-top:1px solid #E3EAE7;text-align:right;font-size:12px;color:#5F6F69;">فريق وفرة</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

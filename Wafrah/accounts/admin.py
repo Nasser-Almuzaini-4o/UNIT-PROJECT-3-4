@@ -2,8 +2,7 @@ from django.contrib import admin
 
 from django.utils import timezone
 
-from .models import IndividualProfile, InstitutionProfile
-
+from .models import EmailVerification, IndividualProfile, InstitutionProfile
 
 @admin.register(IndividualProfile)
 class IndividualProfileAdmin(admin.ModelAdmin):
@@ -31,3 +30,17 @@ class InstitutionProfileAdmin(admin.ModelAdmin):
 
     def has_verify_permission(self, request):
         return request.user.has_perm("accounts.verify_institution")
+
+
+
+@admin.register(EmailVerification)
+class EmailVerificationAdmin(admin.ModelAdmin):
+    """للمتابعة فقط: الكود المشفّر لا يُعرض، وexpires_at قابل للتعديل لاختبار الانتهاء."""
+
+    list_display = ("user", "sent_at", "expires_at", "attempts")
+    search_fields = ("user__username", "user__email")
+    fields = ("user", "sent_at", "expires_at", "attempts", "created_at")
+    readonly_fields = ("user", "sent_at", "attempts", "created_at")
+
+    def has_add_permission(self, request):
+        return False

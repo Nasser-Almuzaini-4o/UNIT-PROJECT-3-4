@@ -77,3 +77,20 @@ class VerificationDecisionForm(forms.Form):
         if data.get("decision") == "reject" and not (data.get("reason") or "").strip():
             self.add_error("reason", "اكتب سبب الرفض.")
         return data
+
+
+class VerifyCodeForm(forms.Form):
+    code = forms.CharField(
+        label="كود التحقق",
+        max_length=6,
+        widget=forms.TextInput(attrs={
+            "inputmode": "numeric",
+            "autocomplete": "one-time-code",
+            "maxlength": "6",
+            "pattern": "[0-9]{6}",
+            "placeholder": "000000",
+            "class": "form-control code-input notranslate",
+            "translate": "no",
+            "autofocus": True,
+        }),
+    )

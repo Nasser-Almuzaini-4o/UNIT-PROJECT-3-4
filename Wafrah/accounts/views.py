@@ -1,8 +1,7 @@
-
 import os
 
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
@@ -14,6 +13,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from assets.services import public_assets, with_list_price
+
 from . import services
 from .forms import (
     IndividualProfileForm,
@@ -21,11 +21,28 @@ from .forms import (
     RegisterUserForm,
     UserUpdateForm,
     VerificationDecisionForm,
+    VerifyCodeForm,
 )
-from .models import InstitutionProfile
+from .models import EmailVerification, InstitutionProfile
 
 Status = InstitutionProfile.Status
 FORM_ERROR = "تعذر الحفظ. راجع الحقول المحددة."
+VERIFY_SESSION_KEY = "verify_user_id"
+SEND_FAILED = "تعذر إرسال كود التحقق الآن، اضغط إعادة الإرسال."
+
+
+def _start_verification(request, user):
+    """يحفظ الحساب في الجلسة ويرسل الكود. ترجع True إذا نجح الإرسال."""
+    request.session[VERIFY_SESSION_KEY] = user.pk
+    return services.send_verification_code(user)
+
+
+def _pending_user(request):
+    """الحساب المنتظر للتحقق من الجلسة، أو None."""
+    user_id = request.session.get(VERIFY_SESSION_KEY)
+    if not user_id:
+        return None
+    return get_user_model().objects.filter(pk=user_id, is_active=False).first()
 
 
 # ---------------------------------------------------------------- التسجيل والدخول
@@ -44,9 +61,11 @@ def register_individual(request):
         profile_form = IndividualProfileForm(request.POST)
         if user_form.is_valid() and profile_form.is_valid():
             user = services.create_account(user_form, profile_form)
-            login(request, user)
-            messages.success(request, "تم إنشاء حسابك بنجاح.")
-            return redirect("main:home")
+            if _start_verification(request, user):
+                messages.success(request, "تم إنشاء حسابك. أرسلنا كود تحقق إلى بريدك.")
+            else:
+                messages.warning(request, SEND_FAILED)
+            return redirect("accounts:verify_email")
         messages.error(request, FORM_ERROR)
     else:
         user_form = RegisterUserForm()
@@ -65,9 +84,11 @@ def register_institution(request):
         profile_form = InstitutionProfileForm(request.POST, request.FILES)
         if user_form.is_valid() and profile_form.is_valid():
             user = services.create_account(user_form, profile_form)
-            login(request, user)
-            messages.success(request, "تم التسجيل. حسابك بانتظار التوثيق.")
-            return redirect("accounts:profile")
+            if _start_verification(request, user):
+                messages.success(request, "تم إنشاء حسابك. أرسلنا كود تحقق إلى بريدك.")
+            else:
+                messages.warning(request, SEND_FAILED)
+            return redirect("accounts:verify_email")
         messages.error(request, FORM_ERROR)
     else:
         user_form = RegisterUserForm()
@@ -90,8 +111,30 @@ def login_view(request):
                 next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
             )
             return redirect(next_url if next_url and safe else "main:home")
+
+        # حساب لم يؤكد بريده: كلمة المرور صحيحة ولديه سجل تحقق ← نرسله لصفحة الكود.
+        # شرط السجل يمنع تفعيل حساب عطّله الأدمن عن طريق هذه الصفحة.
+        pending = _unverified_user(request.POST.get("username", ""), request.POST.get("password", ""))
+        if pending:
+            request.session[VERIFY_SESSION_KEY] = pending.pk
+            if not services.can_resend_code(pending):
+                messages.info(request, "حسابك غير مفعّل. أدخل الكود الذي أرسلناه إلى بريدك.")
+            elif services.send_verification_code(pending):
+                messages.info(request, "حسابك غير مفعّل. أرسلنا كود تحقق إلى بريدك.")
+            else:
+                messages.warning(request, SEND_FAILED)
+            return redirect("accounts:verify_email")
+
         messages.error(request, "اسم المستخدم أو كلمة المرور غير صحيحة.")
     return render(request, "accounts/login.html", {"form": form, "next": next_url})
+
+
+def _unverified_user(username, password):
+    """الحساب غير المفعّل الذي ينتظر تحقق البريد، إذا كانت كلمة مروره صحيحة."""
+    user = get_user_model().objects.filter(username=username, is_active=False).first()
+    if user and user.check_password(password) and EmailVerification.objects.filter(user=user).exists():
+        return user
+    return None
 
 
 @require_POST
@@ -101,13 +144,57 @@ def logout_view(request):
     return redirect("main:home")
 
 
+# ---------------------------------------------------------------- تحقق البريد
+
+def verify_email(request):
+    user = _pending_user(request)
+    if user is None:
+        request.session.pop(VERIFY_SESSION_KEY, None)
+        return redirect("accounts:login")
+
+    form = VerifyCodeForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            services.verify_email_code(user, form.cleaned_data["code"])
+        except ValidationError as error:
+            form.add_error("code", error.messages[0])
+        else:
+            request.session.pop(VERIFY_SESSION_KEY, None)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            messages.success(request, "تم تأكيد بريدك وتفعيل حسابك.")
+            return redirect("accounts:profile")
+
+    return render(request, "accounts/verify_email.html", {
+        "form": form,
+        "masked_email": services.mask_email(user.email),
+    })
+
+
+@require_POST
+def resend_code(request):
+    user = _pending_user(request)
+    if user is None:
+        return redirect("accounts:login")
+    if not services.can_resend_code(user):
+        messages.warning(request, "انتظر دقيقة قبل طلب كود جديد.")
+    elif services.send_verification_code(user):
+        messages.success(request, "أرسلنا كوداً جديداً إلى بريدك.")
+    else:
+        messages.warning(request, SEND_FAILED)
+    return redirect("accounts:verify_email")
+
+
 # ---------------------------------------------------------------- الملف الشخصي
 
 @login_required
 def profile(request):
+    pending_count = None
+    if request.user.has_perm("accounts.verify_institution"):
+        pending_count = InstitutionProfile.objects.filter(status=Status.PENDING).count()
     return render(request, "accounts/profile.html", {
         "institution": services.get_institution(request.user),
         "individual": services.get_individual(request.user),
+        "pending_count": pending_count,
     })
 
 
