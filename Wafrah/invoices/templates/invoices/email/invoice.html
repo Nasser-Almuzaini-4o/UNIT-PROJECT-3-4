@@ -1,0 +1,16 @@
+{% load wafrah_filters %}<!doctype html>
+<html lang="ar" dir="rtl">
+<body style="margin:0;padding:24px;background:#F5F7F6;font-family:Tahoma,Arial,sans-serif;color:#1F2937;">
+  <div style="max-width:520px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #E3EAE7;border-radius:12px;text-align:right;">
+    <h1 style="margin:0 0 4px;color:#0F6857;font-size:22px;">وفرة</h1>
+    <p style="margin:0 0 16px;color:#4B5B64;font-size:13px;">فاتورة الطلب</p>
+    <p style="margin:0 0 12px;">تم الدفع للطلب <strong dir="ltr">{{ order.number }}</strong>، ومرفق ملف الفاتورة <strong dir="ltr">{{ invoice.number }}</strong>.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr><td style="padding:6px 0;color:#4B5B64;">الأصل</td><td style="padding:6px 0;text-align:left;">{{ order.asset.title }}</td></tr>
+      <tr><td style="padding:6px 0;color:#4B5B64;">المبلغ</td><td style="padding:6px 0;text-align:left;">{{ order.amount|money }} ريال</td></tr>
+      <tr><td style="padding:6px 0;color:#4B5B64;">التسليم</td><td style="padding:6px 0;text-align:left;">بالاستلام من المؤسسة البائعة</td></tr>
+    </table>
+    <p style="margin:16px 0 0;padding:10px;background:#FBF1DC;color:#8A5A00;border-radius:8px;font-size:13px;">الدفع تجريبي، وهذه ليست فاتورة ضريبية.</p>
+  </div>
+</body>
+</html>

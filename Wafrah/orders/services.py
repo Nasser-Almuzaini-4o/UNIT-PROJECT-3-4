@@ -222,6 +222,13 @@ def check_recorded_payment(order, moyasar_id):
         raise ValidationError(MSG_NEEDS_REFUND)
     raise ValidationError(MSG_PAYMENT_FAILED)
 
+# Invoice after payment (runs after commit; failure never cancels payment)
+def deliver_invoice(order):
+    from invoices.services import issue_and_send
+
+    invoice, sent = issue_and_send(order)
+    order.invoice_issued = invoice is not None
+    order.invoice_emailed = sent
 
 # Confirm payment (contract)
 def confirm_payment(order, moyasar_id):
@@ -266,6 +273,7 @@ def confirm_payment(order, moyasar_id):
             )
             change_status(order, Order.Status.PAID, paid_at=timezone.now())
             mark_sold(order.asset)
+            transaction.on_commit(lambda: deliver_invoice(order), robust=True)
     except IntegrityError:
         # Recorded by a parallel request
         if check_recorded_payment(order, moyasar_id):

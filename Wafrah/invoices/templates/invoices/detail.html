@@ -1,0 +1,90 @@
+{% extends "main/base.html" %}
+{% load wafrah_filters %}
+
+{% block title %}الفاتورة {{ invoice.number }}{% endblock %}
+
+{% block content %}
+{% url 'invoices:download' invoice.pk as download_url %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>الفاتورة <span class="notranslate" translate="no">{{ invoice.number }}</span></h1>
+    <p class="page-subtitle">
+      الطلب <a class="notranslate" translate="no" href="{% url 'orders:detail' order.pk %}">{{ order.number }}</a>
+      · {{ invoice.created_at|date:"j F Y" }}
+    </p>
+  </div>
+  <a class="btn btn-text" href="{% url 'orders:detail' order.pk %}"><i class="icon-dir" data-lucide="arrow-right"></i>تفاصيل الطلب</a>
+</div>
+
+{# Test payment notice #}
+<p class="msg msg-warning section"><strong>تنبيه:</strong> دفع تجريبي. هذه ليست فاتورة ضريبية ولا تشمل ضريبة القيمة المضافة.</p>
+
+<div class="side-layout">
+
+  {# Invoice content #}
+  <div>
+    {# Parties #}
+    <section class="card section">
+      <h2>البائع والمشتري</h2>
+      <dl class="detail-list">
+        <div><dt>البائع</dt><dd>{{ order.seller.name }}</dd></div>
+        <div><dt>السجل التجاري</dt><dd class="notranslate" translate="no">{{ order.seller.cr_number }}</dd></div>
+        <div><dt>مدينة البائع</dt><dd>{{ order.seller.city }}</dd></div>
+        <div><dt>إيميل البائع</dt><dd class="notranslate" translate="no">{{ order.seller.user.email }}</dd></div>
+        <div><dt>المشتري</dt><dd>{{ order.buyer.get_full_name|default:order.buyer.username }}</dd></div>
+        <div><dt>إيميل المشتري</dt><dd class="notranslate" translate="no">{{ order.buyer.email }}</dd></div>
+      </dl>
+    </section>
+
+    {# Item #}
+    <section class="card section">
+      <h2>تفاصيل البيع</h2>
+      <dl class="detail-list">
+        <div><dt>الأصل</dt><dd>{{ order.asset.title }}</dd></div>
+        <div><dt>الكمية</dt><dd>{{ order.asset.quantity }}</dd></div>
+        <div><dt>طريقة البيع</dt><dd>{{ order.get_source_display }}</dd></div>
+        <div><dt>طريقة الدفع</dt><dd>بطاقة عبر ميسر (وضع الاختبار)</dd></div>
+        {% if payment %}
+          <div><dt>رقم عملية ميسر</dt><dd class="notranslate" translate="no">{{ payment.moyasar_id }}</dd></div>
+        {% endif %}
+        {% if order.paid_at %}
+          <div><dt>وقت الدفع</dt><dd>{{ order.paid_at|date:"j F Y، H:i" }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+  </div>
+
+  {# Total and actions #}
+  <aside class="card side-summary">
+    <div class="price">
+      <span class="price-label">الإجمالي</span>
+      <span class="price-value notranslate" translate="no">{{ order.amount|money }} <small>ريال</small></span>
+    </div>
+
+    {# PDF #}
+    {% if invoice.pdf and download_url %}
+      <a class="btn btn-primary btn-block" href="{{ download_url }}"><i data-lucide="download"></i>تنزيل PDF</a>
+      <a class="btn btn-secondary btn-block" href="{{ download_url }}?inline=1" target="_blank" rel="noopener">
+        <i data-lucide="external-link"></i>فتح في المتصفح
+      </a>
+    {% else %}
+      <p class="form-help">ملف الفاتورة غير متوفر حالياً، أعد إصدارها.</p>
+    {% endif %}
+
+    {# Email status and resend #}
+    <p class="form-help">
+      {% if invoice.emailed_at %}أُرسلت بالإيميل للطرفين في {{ invoice.emailed_at|date:"j F، H:i" }}.
+      {% else %}لم تُرسل بالإيميل بعد.{% endif %}
+    </p>
+    <form method="post" action="{% url 'invoices:issue' order.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-text" type="submit">
+        <i data-lucide="send"></i>{% if invoice.pdf %}إعادة إرسال الفاتورة{% else %}إصدار الفاتورة{% endif %}
+      </button>
+    </form>
+  </aside>
+</div>
+
+{% endblock %}

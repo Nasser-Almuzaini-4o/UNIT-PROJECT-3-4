@@ -127,7 +127,7 @@ def order_detail_view(request, pk):
     refresh_states()
     user = request.user
     order = get_object_or_404(
-        Order.objects.select_related("asset__category", "seller", "buyer", "auction"),
+        Order.objects.select_related("asset__category", "seller", "buyer", "auction", "invoice"),
         Q(buyer=user) | Q(seller__user=user),
         pk=pk,
     )
@@ -142,6 +142,8 @@ def order_detail_view(request, pk):
         "can_confirm": is_buyer and order.status == Order.Status.PAID,
         "show_contacts": order.status in (Order.Status.PAID, Order.Status.COMPLETED),
         "payments": order.payment_set.all(),
+        "invoice": getattr(order, "invoice", None),
+        "can_invoice": order.status in (Order.Status.PAID, Order.Status.COMPLETED),
     }
     return render(request, "orders/detail.html", context)
 
@@ -232,5 +234,14 @@ def payment_callback_view(request, pk):
         messages.error(request, error.messages[0])
     else:
         messages.success(request, "تم الدفع. حالة الطلب: مدفوع.")
+
+        # Invoice result (set after commit)
+        invoice_issued = getattr(order, "invoice_issued", None)
+        if invoice_issued is False:
+            messages.warning(request, "تعذر إنشاء الفاتورة الآن، يمكنك إعادة المحاولة من صفحة الطلب.")
+        elif invoice_issued and not order.invoice_emailed:
+            messages.warning(request, "تم الدفع وحفظ الفاتورة، لكن تعذر إرسالها بالإيميل.")
+        elif invoice_issued:
+            messages.info(request, "تم إرسال الفاتورة إلى بريدك.")
 
     return redirect("orders:detail", pk=order.pk)
