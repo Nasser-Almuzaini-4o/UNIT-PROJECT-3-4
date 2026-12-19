@@ -21,10 +21,13 @@
 
   <h2 class="form-section-title">الحساب</h2>
   <div class="form-grid">
-    {% include "accounts/partials/field.html" with field=user_form.first_name %}
-    {% include "accounts/partials/field.html" with field=user_form.last_name %}
+        {% if not institution %}
+      {% include "accounts/partials/field.html" with field=user_form.first_name %}
+      {% include "accounts/partials/field.html" with field=user_form.last_name %}
+    {% endif %}
     {% include "accounts/partials/field.html" with field=user_form.email full=True %}
   </div>
+  <p class="form-help">عند تغيير البريد نرسل كوداً للبريد الجديد، ولا يتغير حتى تؤكده.</p>
 
   {% if profile_form %}
     {{ profile_form.non_field_errors }}

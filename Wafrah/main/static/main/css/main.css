@@ -1645,6 +1645,17 @@ input[type="radio"] {
   margin-block-start: var(--space-2);
 }
 
+/* Form section title */
+.form-section-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-semibold);
+}
+
+.form-section-title:first-of-type {
+  margin-block-start: 0;
+}
+
 
 /* ==========================================================
    14. Badges
@@ -1863,6 +1874,9 @@ input[type="radio"] {
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-block-end: -1px;
   padding: var(--space-2) var(--space-4);
   border-block-end: 2px solid transparent;
@@ -1878,6 +1892,24 @@ input[type="radio"] {
 .tab-active,
 .tab-active:hover {
   border-block-end-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Tab counter */
+.tab-count {
+  min-width: 22px;
+  padding-inline: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-active .tab-count {
+  background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 

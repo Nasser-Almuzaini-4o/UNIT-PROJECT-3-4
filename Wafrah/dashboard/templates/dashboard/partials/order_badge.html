@@ -1,0 +1,1 @@
+<span class="badge{% if order.status == 'pending_payment' %} badge-warning{% elif order.status == 'paid' %} badge-info{% elif order.status == 'completed' %} badge-success{% endif %}">{{ order.get_status_display }}</span>

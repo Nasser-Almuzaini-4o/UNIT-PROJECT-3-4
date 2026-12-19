@@ -4,8 +4,7 @@ from django.db import models
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from .storage import private_storage
-from .validators import validate_max_5mb
-
+from .validators import validate_cr_number, validate_max_5mb
 
 class IndividualProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -25,7 +24,12 @@ class InstitutionProfile(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=200)
-    cr_number = models.CharField(max_length=20, unique=True)
+    cr_number = models.CharField(
+        max_length=20,
+        unique=True,
+        validators=[validate_cr_number],
+        error_messages={"unique": "رقم السجل التجاري مسجّل مسبقاً في حساب آخر."},
+    )
     city = models.CharField(max_length=100)
     phone = models.CharField(max_length=20)
     description = models.TextField(blank=True)
@@ -59,3 +63,20 @@ class InstitutionProfile(models.Model):
     @property
     def is_verified(self):
         return self.status == self.Status.VERIFIED
+    
+
+class EmailVerification(models.Model):
+    """كود تحقق البريد. الكود محفوظ مشفّراً، ويُحذف بعد الاستخدام.
+    new_email فارغ = تفعيل حساب جديد، وغير فارغ = تغيير بريد حساب مفعّل."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    new_email = models.EmailField(blank=True)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    sent_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        purpose = "تغيير بريد" if self.new_email else "تفعيل حساب"
+        return f"{purpose}: {self.user.username}"
