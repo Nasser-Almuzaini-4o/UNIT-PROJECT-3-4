@@ -1,0 +1,52 @@
+{% extends "main/base.html" %}
+{% load static wafrah_filters %}
+
+{% block title %}قرار المزاد{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'auctions/css/auctions.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{# Page header #}
+<div class="page-header">
+  <div>
+    <h1>قرار المزاد</h1>
+    <p class="page-subtitle">{{ auction.asset.title }}</p>
+  </div>
+</div>
+
+{# Decision card #}
+<section class="card confirm-card">
+  <p>انتهى المزاد وأعلى مزايدة أقل من الحد الأدنى المقبول. القرار لك:</p>
+
+  <dl class="detail-list">
+    <div><dt>أعلى مزايدة</dt><dd class="notranslate" translate="no">{{ top_bid.amount|money }} ريال</dd></div>
+    <div><dt>الحد الأدنى المقبول</dt><dd class="notranslate" translate="no">{{ auction.reserve_price|money }} ريال</dd></div>
+    {% if gap %}
+      <div><dt>الفرق</dt><dd class="notranslate" translate="no">{{ gap|money }} ريال</dd></div>
+    {% endif %}
+    <div><dt>آخر موعد للقرار</dt><dd>{{ auction.decision_deadline|date:"j F Y، H:i" }}</dd></div>
+  </dl>
+
+  <ul class="confirm-points">
+    <li><strong>القبول:</strong> يُحجز الأصل ويُنشأ طلب للمشتري بمهلة دفع 48 ساعة.</li>
+    <li><strong>الرفض:</strong> يرجع الأصل إلى المسودة وتقدر تعيد عرضه.</li>
+    <li>عدم الرد قبل الموعد يُعتبر رفضاً.</li>
+  </ul>
+
+  {# Actions #}
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit" name="decision" value="accept">
+      <i data-lucide="check"></i>قبول العرض
+    </button>
+    <button class="btn btn-danger" type="submit" name="decision" value="reject">
+      <i data-lucide="x"></i>رفض العرض
+    </button>
+    <a class="btn btn-text" href="{% url 'auctions:detail' auction.pk %}">رجوع</a>
+  </form>
+</section>
+
+{% endblock %}

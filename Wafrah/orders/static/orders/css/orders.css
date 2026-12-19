@@ -73,3 +73,40 @@
 .invoice-box form {
   margin: 0;
 }
+
+
+/* Pickup location */
+.pickup-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-block-end: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pickup-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.pickup-location-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 160px;
+}
+
+/* Confirm receipt */
+.pickup-confirm {
+  margin: var(--space-4) 0 0;
+}

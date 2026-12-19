@@ -118,11 +118,10 @@ def send_invoice(invoice):
     if not recipients:
         return False
 
-    # Content
-    context = {"invoice": invoice, "order": invoice.order}
+    # Shared content
+    order = invoice.order
     subject = f"فاتورة {invoice.number} | وفرة"
-    text_body = render_to_string("invoices/email/invoice.txt", context)
-    html_body = render_to_string("invoices/email/invoice.html", context)
+    pickup = order.pickup_info
 
     # Send (one message per recipient: emails stay private)
     try:
@@ -130,6 +129,16 @@ def send_invoice(invoice):
             pdf_bytes = pdf_file.read()
 
         for recipient in recipients:
+            # Content per recipient (pickup info for the buyer only)
+            context = {
+                "invoice": invoice,
+                "order": order,
+                "is_buyer": recipient == order.buyer.email,
+                "pickup": pickup,
+            }
+            text_body = render_to_string("invoices/email/invoice.txt", context)
+            html_body = render_to_string("invoices/email/invoice.html", context)
+
             message = EmailMultiAlternatives(
                 subject, text_body, settings.DEFAULT_FROM_EMAIL, [recipient]
             )

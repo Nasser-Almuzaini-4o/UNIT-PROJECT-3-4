@@ -10,6 +10,34 @@
       <tr><td style="padding:6px 0;color:#4B5B64;">المبلغ</td><td style="padding:6px 0;text-align:left;">{{ order.amount|money }} ريال</td></tr>
       <tr><td style="padding:6px 0;color:#4B5B64;">التسليم</td><td style="padding:6px 0;text-align:left;">بالاستلام من المؤسسة البائعة</td></tr>
     </table>
+
+    {% if is_buyer %}
+      {# Pickup (buyer only) #}
+      <div style="margin:20px 0 0;padding:16px;border:1px dashed #C9D6D1;border-radius:10px;">
+        <h2 style="margin:0 0 12px;color:#0F6857;font-size:16px;">الاستلام</h2>
+
+        {% if pickup.location_url %}
+          <a href="{{ pickup.location_url }}" style="display:block;margin:0 0 12px;padding:12px;background:#0F6857;color:#FFFFFF;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;font-size:14px;">فتح موقع الاستلام في خرائط قوقل</a>
+        {% else %}
+          <p style="margin:0 0 12px;color:#4B5B64;font-size:13px;">لم يحدد البائع موقع الاستلام، تواصل معه لتحديده.</p>
+        {% endif %}
+
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          {% if pickup.has_contact %}
+            <tr><td style="padding:6px 0;color:#4B5B64;">مسؤول الاستلام</td><td style="padding:6px 0;text-align:left;">{{ pickup.contact_name }}</td></tr>
+            <tr><td style="padding:6px 0;color:#4B5B64;">جوال المسؤول</td><td style="padding:6px 0;text-align:left;"><a href="tel:{{ pickup.contact_phone }}" dir="ltr" style="color:#0F6857;">{{ pickup.contact_phone }}</a></td></tr>
+          {% else %}
+            <tr><td style="padding:6px 0;color:#4B5B64;">المؤسسة</td><td style="padding:6px 0;text-align:left;">{{ order.seller.name }}</td></tr>
+            <tr><td style="padding:6px 0;color:#4B5B64;">المدينة</td><td style="padding:6px 0;text-align:left;">{{ order.seller.city }}</td></tr>
+            <tr><td style="padding:6px 0;color:#4B5B64;">الجوال</td><td style="padding:6px 0;text-align:left;"><a href="tel:{{ order.seller.phone }}" dir="ltr" style="color:#0F6857;">{{ order.seller.phone }}</a></td></tr>
+            <tr><td style="padding:6px 0;color:#4B5B64;">الإيميل</td><td style="padding:6px 0;text-align:left;"><a href="mailto:{{ order.seller.user.email }}" dir="ltr" style="color:#0F6857;">{{ order.seller.user.email }}</a></td></tr>
+          {% endif %}
+        </table>
+
+        <p style="margin:12px 0 0;color:#4B5B64;font-size:13px;">بعد استلام الأصل، أكّد الاستلام من صفحة الطلب في المنصة.</p>
+      </div>
+    {% endif %}
+
     <p style="margin:16px 0 0;padding:10px;background:#FBF1DC;color:#8A5A00;border-radius:8px;font-size:13px;">الدفع تجريبي، وهذه ليست فاتورة ضريبية.</p>
   </div>
 </body>
