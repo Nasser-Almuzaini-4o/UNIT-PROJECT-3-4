@@ -18,6 +18,8 @@
     {% csrf_token %}
     {{ user_form.non_field_errors }}
     <div class="form-grid">
+      {% include "accounts/partials/field.html" with field=user_form.first_name %}
+      {% include "accounts/partials/field.html" with field=user_form.last_name %}
       {% include "accounts/partials/field.html" with field=user_form.username %}
       {% include "accounts/partials/field.html" with field=user_form.email %}
       {% include "accounts/partials/field.html" with field=user_form.password1 %}
