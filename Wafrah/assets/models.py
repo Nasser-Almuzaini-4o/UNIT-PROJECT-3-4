@@ -1,12 +1,13 @@
-from django.db import models
-
 from decimal import Decimal
 
 from cloudinary.models import CloudinaryField
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
 
 from accounts.models import InstitutionProfile
+
+from .validators import validate_google_maps_url
 
 
 class Category(models.Model):
@@ -58,6 +59,12 @@ class Asset(models.Model):
         validators=[MinValueValidator(Decimal("0.01"))],
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    # الاستلام: يظهر للمشتري في صفحة الطلب بعد الدفع فقط (لا يُعرض في صفحة الأصل العامة)
+    pickup_location_url = models.URLField(
+        max_length=500, blank=True, validators=[validate_google_maps_url]
+    )
+    pickup_contact_name = models.CharField(max_length=100, blank=True)
+    pickup_contact_phone = models.CharField(max_length=15, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
