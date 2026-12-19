@@ -1,0 +1,51 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}مراجعة الاقتراح{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/css/assets.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-row">
+  <div>
+    <h1>مراجعة اقتراح الذكاء الاصطناعي</h1>
+    <p class="page-subtitle">{{ asset.title }}</p>
+  </div>
+  <a class="btn btn-text" href="{% url 'assets:edit' asset.pk %}">
+    <i class="icon-dir" data-lucide="arrow-right"></i> رجوع للتعديل
+  </a>
+</div>
+
+<div class="side-layout">
+  <form method="post" class="card form" novalidate>
+    {% csrf_token %}
+    <h2 class="form-section-title">القيم الحالية</h2>
+    <dl class="detail-list">
+      <div><dt>الحالة</dt><dd>{{ asset.get_condition_display }}</dd></div>
+      <div><dt>نسبة الإهلاك</dt><dd>{{ asset.depreciation_percent }}%</dd></div>
+    </dl>
+
+    <h2 class="form-section-title">القيم المقترحة</h2>
+    <div class="form-grid">
+      {% include "accounts/partials/field.html" with field=form.condition %}
+      {% include "accounts/partials/field.html" with field=form.depreciation_percent %}
+    </div>
+    <p class="form-help">تقدر تعدّل القيم قبل الاعتماد.</p>
+
+    <div class="form-actions">
+      <button type="submit" name="action" value="apply" class="btn btn-primary">
+        <i data-lucide="check"></i> اعتماد وحفظ
+      </button>
+      <button type="submit" name="action" value="dismiss" class="btn btn-secondary">تجاهل الاقتراح</button>
+    </div>
+  </form>
+
+  <aside class="card side-summary">
+    <h3><i data-lucide="sparkles"></i> سبب الاقتراح</h3>
+    <p>{{ suggestion.reasons|default:"لا توجد تفاصيل." }}</p>
+    <p class="msg msg-info"><strong>معلومة:</strong> هذا اقتراح آلي من الصور وقد لا يكون دقيقاً. ما يتغير شيء في الأصل قبل ما تعتمده.</p>
+  </aside>
+</div>
+{% endblock %}

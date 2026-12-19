@@ -135,3 +135,91 @@
   justify-content: center;
 }
 .asset-cell small { display: block; }
+
+/* ---------- اقتراح الذكاء الاصطناعي (بجانب نسبة الإهلاك) ---------- */
+.ai-field {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.ai-field input { flex: 1; min-width: 0; }
+.ai-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.ai-result { margin: 0; }
+
+/* ---------- اختيار صور متعددة (سحب وإفلات + معاينة) ---------- */
+.image-picker { position: relative; }
+.drop-zone { display: none; }
+.image-picker.is-enhanced input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.image-picker.is-enhanced .drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.image-picker.is-enhanced .drop-zone:hover,
+.image-picker.is-enhanced .drop-zone.is-dragover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.image-picker.is-enhanced input[type="file"]:focus-visible + .drop-zone {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.drop-zone strong { color: var(--color-primary); }
+.picker-count { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.picker-error { margin: 0; font-size: var(--font-size-sm); color: var(--color-danger); }
+.image-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+.image-previews:empty { display: none; }
+.preview-tile { position: relative; }
+.preview-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.preview-remove {
+  position: absolute;
+  top: var(--space-1);
+  inset-inline-end: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-floating);
+}

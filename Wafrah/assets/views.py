@@ -3,17 +3,18 @@ from decimal import Decimal, InvalidOperation
 from cloudinary.exceptions import Error as CloudinaryError
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import verified_institution_required
 from accounts.services import get_institution, is_verified_institution
 
-from . import services
+from . import ai, services
 from .forms import AssetForm, AssetImagesForm
 from .models import Asset, Category
 
@@ -278,3 +279,63 @@ def asset_moderate(request, pk):
         return redirect("assets:detail", pk=asset.pk)
 
     return render(request, "assets/confirm_moderate.html", {"asset": asset})
+
+
+# ---------------------------------------------------------------- اقتراح الذكاء الاصطناعي
+
+AI_LIMIT = 10           # اقتراحات لكل مستخدم
+AI_WINDOW = 60 * 60     # خلال ساعة
+
+
+def _ai_error(message, status=400):
+    return JsonResponse({"ok": False, "error": message}, status=status)
+
+
+@require_POST
+@verified_institution_required
+def ai_suggest(request):
+    """يحلل الصور ويرجع اقتراح الحالة والإهلاك (JSON). لا يحفظ أي شيء:
+    القيم تنعبّى في الفورم، والمالك يعدّلها ويحفظ بنفسه."""
+    if not ai.is_configured():
+        return _ai_error(ai.MSG_NOT_CONFIGURED, 503)
+
+    # الصور المختارة في الفورم، وإلا الصور المحفوظة (في صفحة التعديل)
+    image_form = AssetImagesForm(request.POST, request.FILES)
+    if not image_form.is_valid():
+        return _ai_error(image_form.errors["images"][0])
+    parts = ai.parts_from_uploads(image_form.cleaned_data["images"])
+
+    asset_id = request.POST.get("asset", "")
+    if not parts and asset_id.isdigit():
+        asset = get_object_or_404(Asset, pk=asset_id, institution__user=request.user)
+        reason = services.edit_block_reason(asset)
+        if reason:
+            return _ai_error(reason)
+        parts = ai.parts_from_asset(asset)
+        if not parts and asset.assetimage_set.exists():
+            return _ai_error(ai.MSG_FAILED, 502)
+    if not parts:
+        return _ai_error(ai.MSG_NO_IMAGES)
+
+    limit_key = f"ai_suggest:user:{request.user.pk}"
+    used = cache.get(limit_key, 0)
+    if used >= AI_LIMIT:
+        return _ai_error("وصلت للحد الأقصى من الاقتراحات، حاول بعد ساعة.", 429)
+    cache.set(limit_key, used + 1, AI_WINDOW)  # كل اتصال ينحسب حتى لو فشل (التكلفة)
+
+    category = Category.objects.filter(pk=request.POST.get("category") or None).first()
+    try:
+        suggestion = ai.suggest_condition(
+            parts,
+            title=request.POST.get("title", "")[:200],
+            category=category.name if category else "",
+            description=request.POST.get("description", "")[:2000],
+        )
+    except ValidationError as error:
+        return _ai_error(error.messages[0], 502)
+
+    return JsonResponse({
+        "ok": True,
+        **suggestion,
+        "condition_label": Asset.Condition(suggestion["condition"]).label,
+    })

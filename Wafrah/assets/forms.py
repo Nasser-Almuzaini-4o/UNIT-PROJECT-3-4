@@ -47,6 +47,7 @@ class AssetForm(forms.ModelForm):
     def __init__(self, *args, lock_sale_type=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].empty_label = "اختر التصنيف"
+        self.fields["sale_type"].choices = Asset.SaleType.choices  # بدون خيار فارغ في أزرار الاختيار
         if lock_sale_type:
             self.fields["sale_type"].disabled = True
             self.fields["sale_type"].help_text = "لا تتغير طريقة البيع بعد نشر الأصل."
