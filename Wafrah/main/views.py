@@ -6,13 +6,13 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-
+from django.templatetags.static import static
 # Theme cookie settings
 THEME_COOKIE = "mode"
 ONE_YEAR = 60 * 60 * 24 * 365
 
 # Home settings
-HERO_IMAGE_URL = ""  # CDN image URL (Cloudinary)
+HERO_IMAGE_URL = "main/images/hero.jpg"
 ENDING_SOON = timedelta(hours=24)
 HOME_AUCTIONS_LIMIT = 5
 HOME_ASSETS_LIMIT = 8
@@ -114,7 +114,7 @@ def home_view(request):
 
     # Render
     context = {
-        "hero_image_url": HERO_IMAGE_URL,
+        "hero_image_url": static(HERO_IMAGE_URL),
         "stats": get_home_stats(Asset, Auction, InstitutionProfile),
         "categories": categories,
         "ending_auctions": ending_auctions,

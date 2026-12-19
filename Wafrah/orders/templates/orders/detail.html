@@ -56,47 +56,65 @@
     {# Pickup contacts (after payment) #}
     {% if show_contacts %}
       <section class="card section">
-        <h2>{% if is_buyer %}التواصل مع البائع للاستلام{% else %}بيانات المشتري للتسليم{% endif %}</h2>
-        <dl class="detail-list">
-          {% if is_buyer %}
-            <div><dt>المؤسسة</dt><dd>{{ order.seller.name }}</dd></div>
-            <div><dt>المدينة</dt><dd>{{ order.seller.city }}</dd></div>
-            <div><dt>الجوال</dt><dd class="notranslate" translate="no">{{ order.seller.phone }}</dd></div>
-            <div><dt>الإيميل</dt><dd class="notranslate" translate="no">{{ order.seller.user.email }}</dd></div>
-          {% else %}
+        {% if is_buyer %}
+          <h2>التواصل مع البائع للاستلام</h2>
+
+          {# Pickup location #}
+          <div class="pickup-location">
+            <span class="pickup-icon"><i data-lucide="map-pin"></i></span>
+            <div class="pickup-location-text">
+              <strong>موقع الاستلام</strong>
+              {% if pickup.location_url %}
+                <span class="form-help">{{ order.seller.name }}، {{ order.seller.city }}</span>
+              {% else %}
+                <span class="form-help">لم يحدد البائع موقع الاستلام، تواصل معه لتحديده.</span>
+              {% endif %}
+            </div>
+            {% if pickup.location_url %}
+              <a class="btn btn-secondary" href="{{ pickup.location_url }}" target="_blank" rel="noopener noreferrer">
+                <i data-lucide="external-link"></i>فتح في خرائط قوقل
+              </a>
+            {% endif %}
+          </div>
+
+          {# Pickup contact or institution #}
+          <dl class="detail-list">
+            {% if pickup.has_contact %}
+              <div><dt>مسؤول الاستلام</dt><dd>{{ pickup.contact_name }}</dd></div>
+              <div>
+                <dt>جوال المسؤول</dt>
+                <dd class="notranslate" translate="no" dir="ltr"><a href="tel:{{ pickup.contact_phone }}">{{ pickup.contact_phone }}</a></dd>
+              </div>
+            {% else %}
+              <div><dt>المؤسسة</dt><dd>{{ order.seller.name }}</dd></div>
+              <div><dt>المدينة</dt><dd>{{ order.seller.city }}</dd></div>
+              <div>
+                <dt>الجوال</dt>
+                <dd class="notranslate" translate="no" dir="ltr"><a href="tel:{{ order.seller.phone }}">{{ order.seller.phone }}</a></dd>
+              </div>
+              <div>
+                <dt>الإيميل</dt>
+                <dd class="notranslate" translate="no"><a href="mailto:{{ order.seller.user.email }}">{{ order.seller.user.email }}</a></dd>
+              </div>
+            {% endif %}
+          </dl>
+
+          {# Confirm receipt #}
+          {% if can_confirm %}
+            <form class="pickup-confirm" method="post" action="{% url 'orders:received' order.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-success btn-block" type="submit"><i data-lucide="package-check"></i>تأكيد الاستلام</button>
+            </form>
+          {% endif %}
+
+        {% else %}
+          <h2>بيانات المشتري للتسليم</h2>
+          <dl class="detail-list">
             <div><dt>الاسم</dt><dd>{{ order.buyer.get_full_name|default:order.buyer.username }}</dd></div>
             <div><dt>الجوال</dt><dd class="notranslate" translate="no">{% firstof order.buyer.individualprofile.phone order.buyer.institutionprofile.phone "—" %}</dd></div>
             <div><dt>الإيميل</dt><dd class="notranslate" translate="no">{{ order.buyer.email }}</dd></div>
-          {% endif %}
-        </dl>
-      </section>
-    {% endif %}
-
-    {# Payments #}
-    {% if payments %}
-      <section class="section">
-        <div class="section-header"><h2>عمليات الدفع</h2></div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr><th>رقم العملية</th><th class="cell-num">المبلغ (ريال)</th><th>الحالة</th><th>الوقت</th></tr>
-            </thead>
-            <tbody>
-              {% for payment in payments %}
-                <tr>
-                  <td class="notranslate" translate="no">{{ payment.moyasar_id }}</td>
-                  <td class="cell-num notranslate" translate="no">{{ payment.amount|money }}</td>
-                  <td>
-                    <span class="badge {% if payment.status == 'paid' %}badge-success{% elif payment.status == 'failed' %}badge-error{% else %}badge-warning{% endif %}">
-                      {{ payment.get_status_display }}
-                    </span>
-                  </td>
-                  <td>{{ payment.created_at|date:"j F، H:i" }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+          </dl>
+        {% endif %}
       </section>
     {% endif %}
   </div>
@@ -120,22 +138,17 @@
     {% endif %}
 
     {# Buyer actions #}
-    <div class="order-actions">
-      {% if can_pay and pay_url %}
-        <a class="btn btn-primary btn-block" href="{{ pay_url }}"><i data-lucide="credit-card"></i>ادفع الآن</a>
-      {% endif %}
+    {% if can_pay or can_cancel %}
+      <div class="order-actions">
+        {% if can_pay and pay_url %}
+          <a class="btn btn-primary btn-block" href="{{ pay_url }}"><i data-lucide="credit-card"></i>ادفع الآن</a>
+        {% endif %}
 
-      {% if can_confirm %}
-        <form method="post" action="{% url 'orders:received' order.pk %}">
-          {% csrf_token %}
-          <button class="btn btn-success btn-block" type="submit"><i data-lucide="package-check"></i>تأكيد الاستلام</button>
-        </form>
-      {% endif %}
-
-      {% if can_cancel %}
-        <a class="btn btn-secondary btn-block" href="{% url 'orders:cancel' order.pk %}">إلغاء الطلب</a>
-      {% endif %}
-    </div>
+        {% if can_cancel %}
+          <a class="btn btn-secondary btn-block" href="{% url 'orders:cancel' order.pk %}">إلغاء الطلب</a>
+        {% endif %}
+      </div>
+    {% endif %}
 
     {# Invoice #}
     {% if can_invoice %}

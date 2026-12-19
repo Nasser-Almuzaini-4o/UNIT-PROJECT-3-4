@@ -23,7 +23,6 @@ from .services import (
 )
 from django.conf import settings
 
-
 # List settings
 PER_PAGE = 12
 STATUS_FILTERS = [
@@ -141,9 +140,9 @@ def order_detail_view(request, pk):
         "can_cancel": is_buyer and order.status == Order.Status.PENDING_PAYMENT,
         "can_confirm": is_buyer and order.status == Order.Status.PAID,
         "show_contacts": order.status in (Order.Status.PAID, Order.Status.COMPLETED),
-        "payments": order.payment_set.all(),
         "invoice": getattr(order, "invoice", None),
         "can_invoice": order.status in (Order.Status.PAID, Order.Status.COMPLETED),
+        "pickup": order.pickup_info,
     }
     return render(request, "orders/detail.html", context)
 
@@ -185,6 +184,7 @@ def received_view(request, pk):
     else:
         messages.success(request, "تم تأكيد الاستلام. حالة الطلب: مكتمل.")
     return redirect("orders:detail", pk=order.pk)
+
 
 # Payment page (Moyasar form)
 @login_required

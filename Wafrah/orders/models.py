@@ -80,7 +80,18 @@ class Order(models.Model):
     @property
     def is_payable(self):
         return self.status == self.Status.PENDING_PAYMENT and self.expires_at > timezone.now()
-
+        # Pickup info (location and contact)
+    @property
+    def pickup_info(self):
+        asset = self.asset
+        name = getattr(asset, "pickup_contact_name", "")
+        phone = getattr(asset, "pickup_contact_phone", "")
+        return {
+            "location_url": getattr(asset, "pickup_location_url", ""),
+            "contact_name": name,
+            "contact_phone": phone,
+            "has_contact": bool(name and phone),
+        }
     # Amount in halalas (Moyasar)
     @property
     def amount_halalas(self):

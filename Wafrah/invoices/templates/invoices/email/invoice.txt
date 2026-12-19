@@ -5,7 +5,19 @@
 الأصل: {{ order.asset.title }}
 المبلغ: {{ order.amount|money }} ريال
 التسليم: بالاستلام من المؤسسة البائعة.
-
+{% if is_buyer %}
+الاستلام
+{% if pickup.location_url %}موقع الاستلام: {{ pickup.location_url }}
+{% else %}لم يحدد البائع موقع الاستلام، تواصل معه لتحديده.
+{% endif %}{% if pickup.has_contact %}مسؤول الاستلام: {{ pickup.contact_name }}
+جوال المسؤول: {{ pickup.contact_phone }}
+{% else %}المؤسسة: {{ order.seller.name }}
+المدينة: {{ order.seller.city }}
+الجوال: {{ order.seller.phone }}
+الإيميل: {{ order.seller.user.email }}
+{% endif %}
+بعد استلام الأصل، أكّد الاستلام من صفحة الطلب في المنصة.
+{% endif %}
 ملاحظة: الدفع تجريبي، وهذه ليست فاتورة ضريبية.
 
 فريق وفرة
