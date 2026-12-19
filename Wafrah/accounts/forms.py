@@ -3,14 +3,40 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 from .models import IndividualProfile, InstitutionProfile
+from .validators import normalize_cr_number, normalize_phone, phone_variants, validate_cr_number
+
+PHONE_WIDGET = forms.TextInput(attrs={
+    "inputmode": "tel",
+    "placeholder": "05XXXXXXXX",
+    "dir": "ltr",
+    "autocomplete": "tel",
+})
+
+
+def clean_unique_phone(form):
+    """يوحّد الجوال ويتأكد أنه غير مستخدم في أي حساب (فرد أو مؤسسة)."""
+    phone = normalize_phone(form.cleaned_data["phone"])
+    variants = phone_variants(phone)
+    me = form.instance.pk
+    individuals = IndividualProfile.objects.filter(phone__in=variants)
+    institutions = InstitutionProfile.objects.filter(phone__in=variants)
+    if isinstance(form.instance, IndividualProfile):
+        individuals = individuals.exclude(pk=me)
+    else:
+        institutions = institutions.exclude(pk=me)
+    if individuals.exists() or institutions.exists():
+        raise forms.ValidationError("رقم الجوال مسجّل مسبقاً في حساب آخر.")
+    return phone
 
 
 class RegisterUserForm(UserCreationForm):
+    first_name = forms.CharField(label="الاسم الأول", max_length=150)
+    last_name = forms.CharField(label="اسم العائلة", max_length=150)
     email = forms.EmailField(label="البريد الإلكتروني")
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("username", "email")
+        fields = ("username", "first_name", "last_name", "email")
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -19,13 +45,24 @@ class RegisterUserForm(UserCreationForm):
         return email
 
 
+class InstitutionRegisterUserForm(RegisterUserForm):
+    """حساب المؤسسة بدون اسم شخصي: اسم المؤسسة في بروفايلها."""
+
+    first_name = None
+    last_name = None
+
+    class Meta(RegisterUserForm.Meta):
+        fields = ("username", "email")
+
+
 class UserUpdateForm(forms.ModelForm):
+    first_name = forms.CharField(label="الاسم الأول", max_length=150)
+    last_name = forms.CharField(label="اسم العائلة", max_length=150)
     email = forms.EmailField(label="البريد الإلكتروني")
 
     class Meta:
         model = User
         fields = ("first_name", "last_name", "email")
-        labels = {"first_name": "الاسم الأول", "last_name": "اسم العائلة"}
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -35,11 +72,23 @@ class UserUpdateForm(forms.ModelForm):
         return email
 
 
+class InstitutionUserUpdateForm(UserUpdateForm):
+    first_name = None
+    last_name = None
+
+    class Meta(UserUpdateForm.Meta):
+        fields = ("email",)
+
+
 class IndividualProfileForm(forms.ModelForm):
     class Meta:
         model = IndividualProfile
         fields = ("phone", "city")
         labels = {"phone": "رقم الجوال", "city": "المدينة"}
+        widgets = {"phone": PHONE_WIDGET}
+
+    def clean_phone(self):
+        return clean_unique_phone(self)
 
 
 class InstitutionProfileForm(forms.ModelForm):
@@ -54,14 +103,32 @@ class InstitutionProfileForm(forms.ModelForm):
             "description": "نبذة عن المؤسسة",
             "proof_file": "ملف الإثبات",
         }
-        help_texts = {"proof_file": "PDF أو صورة، حتى 5 ميجابايت. لا يظهر إلا لفريق التوثيق."}
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
             "proof_file": forms.FileInput(attrs={"accept": ".pdf,.jpg,.jpeg,.png,.webp"}),
+            "cr_number": forms.TextInput(attrs={
+                "inputmode": "numeric",
+                "maxlength": "10",
+                "placeholder": "70XXXXXXXX",
+                "dir": "ltr",
+            }),
+            "phone": PHONE_WIDGET,
+        }
+        help_texts = {
+            "proof_file": "PDF أو صورة، حتى 5 ميجابايت. لا يظهر إلا لفريق التوثيق.",
+            "cr_number": "10 أرقام ويبدأ بـ 70.",
         }
 
     def clean_cr_number(self):
-        return self.cleaned_data["cr_number"].strip()
+        cr_number = normalize_cr_number(self.cleaned_data["cr_number"])
+        validate_cr_number(cr_number)
+        taken = InstitutionProfile.objects.filter(cr_number=cr_number).exclude(pk=self.instance.pk)
+        if taken.exists():
+            raise forms.ValidationError("رقم السجل التجاري مسجّل مسبقاً في حساب آخر.")
+        return cr_number
+
+    def clean_phone(self):
+        return clean_unique_phone(self)
 
 
 class VerificationDecisionForm(forms.Form):

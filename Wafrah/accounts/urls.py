@@ -19,4 +19,7 @@ urlpatterns = [
     path("verification/<int:pk>/proof/", views.proof_file, name="proof_file"),
     path("verify/", views.verify_email, name="verify_email"),
     path("verify/resend/", views.resend_code, name="resend_code"),
+    path("profile/email/verify/", views.verify_email_change, name="verify_email_change"),
+    path("profile/email/resend/", views.resend_email_change, name="resend_email_change"),
+    path("profile/email/cancel/", views.cancel_email_change, name="cancel_email_change"),
 ]

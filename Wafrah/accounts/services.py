@@ -4,6 +4,7 @@ import smtplib
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
@@ -110,26 +111,36 @@ def mask_email(email):
     return f"{local[:1]}***@{domain}"
 
 
-def send_verification_code(user):
-    """ينشئ كوداً جديداً من 6 أرقام (صالح 10 دقائق) ويرسله. ترجع False إذا فشل الإرسال."""
+def send_verification_code(user, new_email=""):
+    """ينشئ كوداً جديداً من 6 أرقام (صالح 10 دقائق) ويرسله.
+    بدون new_email: تفعيل حساب جديد (يرسل لبريد الحساب).
+    مع new_email: تغيير البريد (يرسل للبريد الجديد، والبريد الحالي لا يتغير حتى التأكيد).
+    ترجع False إذا فشل الإرسال."""
     code = f"{secrets.randbelow(10**6):06d}"
     now = timezone.now()
     EmailVerification.objects.update_or_create(
         user=user,
         defaults={
+            "new_email": new_email,
             "code_hash": make_password(code),
             "expires_at": now + CODE_TTL,
             "attempts": 0,
             "sent_at": now,
         },
     )
-    context = {"user": user, "code": code, "minutes": int(CODE_TTL.total_seconds() // 60)}
+    context = {
+        "user": user,
+        "code": code,
+        "minutes": int(CODE_TTL.total_seconds() // 60),
+        "is_change": bool(new_email),
+    }
+    subject = "كود تأكيد بريدك الجديد في وفرة" if new_email else "كود تأكيد بريدك في وفرة"
     try:
         send_mail(
-            subject=f"كود تأكيد بريدك في وفرة: {code}",
+            subject=f"{subject}: {code}",
             message=render_to_string("accounts/email/verification_code.txt", context),
             from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
+            recipient_list=[new_email or user.email],
             html_message=render_to_string("accounts/email/verification_code.html", context),
         )
     except (smtplib.SMTPException, OSError, ValueError):
@@ -144,13 +155,20 @@ def can_resend_code(user):
     return record is None or timezone.now() - record.sent_at >= RESEND_AFTER
 
 
-def verify_email_code(user, code):
-    """يتحقق من الكود. عند النجاح يفعّل الحساب ويحذف الكود. عند الخطأ ترمي ValidationError."""
+def pending_email_change(user):
+    """طلب تغيير البريد القائم (لم تنتهِ صلاحيته)، أو None."""
+    return (
+        EmailVerification.objects.filter(user=user, expires_at__gt=timezone.now())
+        .exclude(new_email="")
+        .first()
+    )
+
+
+def _check_code(record, code):
+    """يتحقق من الكود مقابل السجل. عند الخطأ يزيد المحاولات ويرمي ValidationError."""
     code = (code or "").strip()
     if len(code) != 6 or not code.isdigit():
         raise ValidationError("أدخل الكود المكوّن من 6 أرقام.")
-
-    record = EmailVerification.objects.filter(user=user).first()
     if record is None or record.expires_at <= timezone.now():
         raise ValidationError("انتهت صلاحية الكود. اطلب كوداً جديداً.")
     if record.attempts >= MAX_ATTEMPTS:
@@ -160,14 +178,39 @@ def verify_email_code(user, code):
         updated = EmailVerification.objects.filter(
             pk=record.pk, attempts__lt=MAX_ATTEMPTS
         ).update(attempts=F("attempts") + 1)
-        if not updated:
-            raise ValidationError("تجاوزت عدد المحاولات. اطلب كوداً جديداً.")
         remaining = MAX_ATTEMPTS - (record.attempts + 1)
-        if remaining <= 0:
+        if not updated or remaining <= 0:
             raise ValidationError("تجاوزت عدد المحاولات. اطلب كوداً جديداً.")
         raise ValidationError(f"الكود غير صحيح. المحاولات المتبقية: {remaining}.")
 
+
+def verify_email_code(user, code):
+    """تفعيل حساب جديد. عند النجاح يفعّل الحساب ويحذف الكود."""
+    record = EmailVerification.objects.filter(user=user, new_email="").first()
+    _check_code(record, code)
     with transaction.atomic():
         user.is_active = True
         user.save(update_fields=["is_active"])
         record.delete()
+
+
+def confirm_email_change(user, code):
+    """تأكيد البريد الجديد. عند النجاح يغيّر البريد ويحذف الكود."""
+    record = EmailVerification.objects.filter(user=user).exclude(new_email="").first()
+    _check_code(record, code)
+    new_email = record.new_email
+    # قد يكون شخص آخر سجّل بنفس البريد أثناء انتظار الكود
+    if get_user_model().objects.filter(email__iexact=new_email).exclude(pk=user.pk).exists():
+        record.delete()
+        raise ValidationError("هذا البريد أصبح مستخدماً في حساب آخر. اختر بريداً مختلفاً.")
+    with transaction.atomic():
+        user.email = new_email
+        user.save(update_fields=["email"])
+        record.delete()
+    return new_email
+
+
+def cancel_email_change(user):
+    """يحذف طلب تغيير البريد. ترجع True إذا كان فيه طلب."""
+    deleted, _ = EmailVerification.objects.filter(user=user).exclude(new_email="").delete()
+    return bool(deleted)

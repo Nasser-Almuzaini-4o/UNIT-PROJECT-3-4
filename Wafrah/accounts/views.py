@@ -9,6 +9,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -18,6 +19,8 @@ from . import services
 from .forms import (
     IndividualProfileForm,
     InstitutionProfileForm,
+    InstitutionRegisterUserForm,
+    InstitutionUserUpdateForm,
     RegisterUserForm,
     UserUpdateForm,
     VerificationDecisionForm,
@@ -80,7 +83,7 @@ def register_institution(request):
     if request.user.is_authenticated:
         return redirect("main:home")
     if request.method == "POST":
-        user_form = RegisterUserForm(request.POST)
+        user_form = InstitutionRegisterUserForm(request.POST)
         profile_form = InstitutionProfileForm(request.POST, request.FILES)
         if user_form.is_valid() and profile_form.is_valid():
             user = services.create_account(user_form, profile_form)
@@ -91,7 +94,7 @@ def register_institution(request):
             return redirect("accounts:verify_email")
         messages.error(request, FORM_ERROR)
     else:
-        user_form = RegisterUserForm()
+        user_form = InstitutionRegisterUserForm()
         profile_form = InstitutionProfileForm()
     return render(request, "accounts/register_institution.html", {
         "user_form": user_form,
@@ -132,7 +135,9 @@ def login_view(request):
 def _unverified_user(username, password):
     """الحساب غير المفعّل الذي ينتظر تحقق البريد، إذا كانت كلمة مروره صحيحة."""
     user = get_user_model().objects.filter(username=username, is_active=False).first()
-    if user and user.check_password(password) and EmailVerification.objects.filter(user=user).exists():
+    if not (user and user.check_password(password)):
+        return None
+    if EmailVerification.objects.filter(user=user, new_email="").exists():
         return user
     return None
 
@@ -167,6 +172,7 @@ def verify_email(request):
     return render(request, "accounts/verify_email.html", {
         "form": form,
         "masked_email": services.mask_email(user.email),
+        "resend_url": reverse("accounts:resend_code"),
     })
 
 
@@ -184,6 +190,62 @@ def resend_code(request):
     return redirect("accounts:verify_email")
 
 
+@login_required
+def verify_email_change(request):
+    pending = services.pending_email_change(request.user)
+    if pending is None:
+        if services.cancel_email_change(request.user):  # كان فيه طلب وانتهت صلاحيته
+            messages.warning(request, "انتهت صلاحية الكود وبقي بريدك كما هو. أدخل البريد الجديد مرة أخرى.")
+            return redirect("accounts:profile_edit")
+        messages.info(request, "لا يوجد طلب تغيير بريد قائم.")
+        return redirect("accounts:profile")
+
+    form = VerifyCodeForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            services.confirm_email_change(request.user, form.cleaned_data["code"])
+        except ValidationError as error:
+            if services.pending_email_change(request.user) is None:
+                messages.error(request, error.messages[0])
+                return redirect("accounts:profile_edit")
+            form.add_error("code", error.messages[0])
+        else:
+            messages.success(request, "تم تأكيد بريدك الجديد وتحديثه.")
+            return redirect("accounts:profile")
+
+    return render(request, "accounts/verify_email.html", {
+        "form": form,
+        "masked_email": services.mask_email(pending.new_email),
+        "is_change": True,
+        "resend_url": reverse("accounts:resend_email_change"),
+        "cancel_url": reverse("accounts:cancel_email_change"),
+    })
+
+
+@login_required
+@require_POST
+def resend_email_change(request):
+    pending = services.pending_email_change(request.user)
+    if pending is None:
+        messages.info(request, "انتهى طلب تغيير البريد. أدخل البريد الجديد مرة أخرى.")
+        return redirect("accounts:profile_edit")
+    if not services.can_resend_code(request.user):
+        messages.warning(request, "انتظر دقيقة قبل طلب كود جديد.")
+    elif services.send_verification_code(request.user, pending.new_email):
+        messages.success(request, "أرسلنا كوداً جديداً إلى بريدك الجديد.")
+    else:
+        messages.warning(request, SEND_FAILED)
+    return redirect("accounts:verify_email_change")
+
+
+@login_required
+@require_POST
+def cancel_email_change(request):
+    services.cancel_email_change(request.user)
+    messages.info(request, "أُلغي تغيير البريد، وبقي بريدك الحالي كما هو.")
+    return redirect("accounts:profile")
+
+
 # ---------------------------------------------------------------- الملف الشخصي
 
 @login_required
@@ -195,6 +257,7 @@ def profile(request):
         "institution": services.get_institution(request.user),
         "individual": services.get_individual(request.user),
         "pending_count": pending_count,
+        "pending_email": services.pending_email_change(request.user),
     })
 
 
@@ -202,6 +265,8 @@ def profile(request):
 def profile_edit(request):
     institution = services.get_institution(request.user)
     individual = services.get_individual(request.user)
+    UserForm = InstitutionUserUpdateForm if institution else UserUpdateForm
+    current_email = request.user.email  # قبل أن يغيّره الفورم على الكائن
 
     def build_profile_form(data=None, files=None):
         if institution:
@@ -211,18 +276,38 @@ def profile_edit(request):
         return None  # مثل superuser بدون بروفايل
 
     if request.method == "POST":
-        user_form = UserUpdateForm(request.POST, instance=request.user)
+        user_form = UserForm(request.POST, instance=request.user)
         profile_form = build_profile_form(request.POST, request.FILES)
         if user_form.is_valid() and (profile_form is None or profile_form.is_valid()):
+            new_email = user_form.cleaned_data["email"]
+            email_changed = new_email.lower() != (current_email or "").lower()
+            # البريد لا يتغير هنا أبداً: يتغير فقط بعد تأكيد الكود
+            user_form.instance.email = current_email
             resubmitted = services.update_profile(user_form, profile_form)
+
+            if email_changed:
+                if not services.can_resend_code(request.user):
+                    messages.warning(request, "حفظنا بقية التعديلات. انتظر دقيقة قبل طلب كود جديد للبريد.")
+                elif services.send_verification_code(request.user, new_email):
+                    messages.info(
+                        request,
+                        "حفظنا بقية التعديلات. أرسلنا كوداً إلى بريدك الجديد، "
+                        "ولن يتغير بريدك حتى تؤكده.",
+                    )
+                else:
+                    messages.warning(request, SEND_FAILED)
+                return redirect("accounts:verify_email_change")
+
             if resubmitted:
                 messages.success(request, "تم حفظ التعديلات. أُعيد طلب التوثيق للمراجعة.")
             else:
                 messages.success(request, "تم حفظ التعديلات.")
             return redirect("accounts:profile")
+        # الفورم يعرض ما كتبه المستخدم، ونرجع بيانات الحساب في الصفحة كما هي محفوظة
+        request.user.refresh_from_db(fields=["first_name", "last_name", "email"])
         messages.error(request, FORM_ERROR)
     else:
-        user_form = UserUpdateForm(instance=request.user)
+        user_form = UserForm(instance=request.user)
         profile_form = build_profile_form()
 
     return render(request, "accounts/profile_edit.html", {

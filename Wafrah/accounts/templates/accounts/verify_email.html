@@ -1,7 +1,7 @@
 {% extends "main/base.html" %}
 {% load static %}
 
-{% block title %}تأكيد البريد{% endblock %}
+{% block title %}{% if is_change %}تأكيد البريد الجديد{% else %}تأكيد البريد{% endif %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
@@ -11,7 +11,7 @@
 <section class="auth-wrap auth-wrap-narrow">
   <div class="page-header">
     <div>
-      <h1>تأكيد البريد الإلكتروني</h1>
+      <h1>{% if is_change %}تأكيد البريد الجديد{% else %}تأكيد البريد الإلكتروني{% endif %}</h1>
       <p class="page-subtitle">أرسلنا كوداً من 6 أرقام إلى <span translate="no" class="notranslate">{{ masked_email }}</span></p>
     </div>
   </div>
@@ -20,16 +20,27 @@
     {% csrf_token %}
     <span class="verify-icon" aria-hidden="true"><i data-lucide="mail-check"></i></span>
     {% include "accounts/partials/field.html" with field=form.code %}
-    <p class="form-help">الكود صالح لمدة 10 دقائق. تحقق من مجلد الرسائل غير المرغوبة إذا لم يصلك.</p>
+    <p class="form-help">
+      الكود صالح لمدة 10 دقائق. تحقق من مجلد الرسائل غير المرغوبة إذا لم يصلك.
+      {% if is_change %}يبقى بريدك الحالي كما هو حتى تؤكد الكود.{% endif %}
+    </p>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary btn-block">تأكيد</button>
     </div>
   </form>
 
-  <form method="post" action="{% url 'accounts:resend_code' %}" class="verify-resend">
-    {% csrf_token %}
-    <span>لم يصلك الكود؟</span>
-    <button type="submit" class="btn btn-text">إرسال كود جديد</button>
-  </form>
+  <div class="verify-resend">
+    <form method="post" action="{{ resend_url }}">
+      {% csrf_token %}
+      <span>لم يصلك الكود؟</span>
+      <button type="submit" class="btn btn-text">إرسال كود جديد</button>
+    </form>
+    {% if cancel_url %}
+      <form method="post" action="{{ cancel_url }}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-text">إلغاء تغيير البريد</button>
+      </form>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}
