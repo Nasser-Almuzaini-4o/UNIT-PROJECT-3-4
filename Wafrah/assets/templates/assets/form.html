@@ -55,6 +55,24 @@
     {% include "accounts/partials/field.html" with field=form.direct_price %}
   </div>
 
+  <h2 class="form-section-title">الاستلام</h2>
+  <p class="form-help pickup-note">
+    <i data-lucide="lock"></i> هذه البيانات لا تظهر في صفحة الأصل، وتظهر للمشتري في صفحة الطلب بعد الدفع فقط.
+  </p>
+  <div class="form-grid">
+    {% include "accounts/partials/field.html" with field=form.pickup_location_url full=True %}
+    <div class="form-group form-group-full">
+      <label class="form-check">
+        {{ form.has_pickup_contact }} {{ form.has_pickup_contact.label }}
+      </label>
+      <small class="form-help">إذا ما أضفت مسؤول استلام، تظهر للمشتري بيانات التواصل مع المؤسسة.</small>
+    </div>
+  </div>
+  <div class="form-grid pickup-contact" data-pickup-contact{% if not form.has_pickup_contact.value %} hidden{% endif %}>
+    {% include "accounts/partials/field.html" with field=form.pickup_contact_name %}
+    {% include "accounts/partials/field.html" with field=form.pickup_contact_phone %}
+  </div>
+
   <h2 class="form-section-title">الصور</h2>
   {% if is_edit and images %}
     <div class="image-manager">
@@ -93,6 +111,16 @@
 
 {% block extra_js %}
 <script>
+  // إظهار حقلي مسؤول الاستلام حسب التشيك بوكس
+  (() => {
+    const toggle = document.querySelector("#id_has_pickup_contact");
+    const fields = document.querySelector("[data-pickup-contact]");
+    if (!toggle || !fields) return;
+    const update = () => { fields.hidden = !toggle.checked; };
+    toggle.addEventListener("change", update);
+    update();
+  })();
+
   // اختيار صور متعددة: تتجمع الصور مع كل اختيار أو سحب، مع معاينة وزر إزالة لكل صورة
   (() => {
     const picker = document.querySelector("[data-image-picker]");
