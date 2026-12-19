@@ -201,6 +201,12 @@ body {
   background: var(--color-bg);
 }
 
+/* No horizontal page scroll */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* Headings */
 h1,
 h2,
