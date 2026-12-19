@@ -1267,6 +1267,47 @@ body {
   box-shadow: var(--shadow-floating);
 }
 
+/* Whole card clickable (title link stretched over the card) */
+.asset-card,
+.auction-card {
+  position: relative;
+}
+
+.asset-card .card-title a::after,
+.auction-card .card-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Title color on card hover */
+.asset-card:hover .card-title a,
+.auction-card:hover .card-title a {
+  color: var(--color-primary);
+}
+
+/* Keyboard focus on the whole card */
+.asset-card .card-title a:focus-visible,
+.auction-card .card-title a:focus-visible {
+  outline: none;
+}
+
+.asset-card:has(.card-title a:focus-visible),
+.auction-card:has(.card-title a:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Other actions stay clickable above the card link */
+.asset-card .card-footer a,
+.asset-card .card-footer button,
+.auction-card .card-footer a,
+.auction-card .card-footer button {
+  position: relative;
+  z-index: 2;
+}
+
 /* Card media */
 .card-media {
   position: relative;
