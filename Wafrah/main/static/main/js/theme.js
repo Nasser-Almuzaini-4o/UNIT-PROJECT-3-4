@@ -38,6 +38,16 @@
     setCookie("sidebar", expanded ? "expanded" : "collapsed");
   }
 
+    // Sidebar: collapse after choosing a page
+  function collapseSidebar(event) {
+    // Keep it open for new-tab clicks (Ctrl / Cmd / Shift / middle click)
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    if (!desktopQuery.matches) return;
+
+    shell.classList.remove("sidebar-expanded");
+    sidebarToggle.setAttribute("aria-expanded", "false");
+    setCookie("sidebar", "collapsed");
+  }
   // Sidebar: mobile drawer
   function openDrawer() {
     shell.classList.add("sidebar-mobile-open");
@@ -67,14 +77,22 @@
     backdrop?.addEventListener("click", () => closeDrawer(true));
 
     sidebar.querySelectorAll(".sidebar-item").forEach((item) => {
-      item.addEventListener("click", () => closeDrawer(false));
+      item.addEventListener("click", (event) => {
+        closeDrawer(false);
+        collapseSidebar(event);
+      });
     });
 
     desktopQuery.addEventListener("change", (event) => {
       if (event.matches) closeDrawer(false);
       syncSidebarInert();
     });
-
+        // Collapse when clicking outside the expanded sidebar
+    document.addEventListener("click", (event) => {
+      if (!desktopQuery.matches || !shell.classList.contains("sidebar-expanded")) return;
+      if (sidebar.contains(event.target)) return;
+      toggleExpanded();
+    });
     syncSidebarInert();
   }
 
@@ -95,6 +113,11 @@
       if (event.key !== "Escape") return;
 
       closeDrawer(true);
+
+      if (desktopQuery.matches && shell.classList.contains("sidebar-expanded")) {
+        toggleExpanded();
+        sidebarToggle.focus();
+      }
 
       document.querySelectorAll("details.account-menu[open]").forEach((menu) => {
         menu.open = false;

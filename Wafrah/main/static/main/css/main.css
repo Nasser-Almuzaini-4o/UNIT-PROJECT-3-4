@@ -966,15 +966,11 @@ body {
   }
 }
 
-/* Desktop: content shifts with expanded sidebar */
+/* Desktop */
 @media (min-width: 1024px) {
   :root {
     --font-size-page: 32px;
     --gutter: 20px;
-  }
-
-  .app-shell.sidebar-expanded .main-content {
-    margin-inline-start: calc(var(--sidebar-width-expanded) + var(--gutter));
   }
 }
 
