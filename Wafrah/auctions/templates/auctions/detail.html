@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static wafrah_filters favorites %}
+{% load static wafrah_filters favorites avatars %}
 
 {% block title %}{{ auction.asset.title }}{% endblock %}
 
@@ -157,7 +157,8 @@
   <dl class="detail-list">
     <div>
       <dt>المؤسسة</dt>
-      <dd>
+      <dd class="institution-cell">
+        {% institution_logo auction.asset.institution %}
         {% if institution_url %}<a href="{{ institution_url }}">{{ auction.asset.institution.name }}</a>
         {% else %}{{ auction.asset.institution.name }}{% endif %}
       </dd>

@@ -1,19 +1,30 @@
 {% load wafrah_filters %}<!doctype html>
 <html lang="ar" dir="rtl">
 <body style="margin:0;padding:24px;background:#F5F7F6;font-family:Tahoma,Arial,sans-serif;color:#1F2937;">
-  <div style="max-width:520px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #E3EAE7;border-radius:12px;text-align:right;">
+  <div dir="rtl" style="max-width:520px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #E3EAE7;border-radius:12px;text-align:right;direction:rtl;">
     <h1 style="margin:0 0 4px;color:#0F6857;font-size:22px;">وفرة</h1>
     <p style="margin:0 0 16px;color:#4B5B64;font-size:13px;">فاتورة الطلب</p>
     <p style="margin:0 0 12px;">تم الدفع للطلب <strong dir="ltr">{{ order.number }}</strong>، ومرفق ملف الفاتورة <strong dir="ltr">{{ invoice.number }}</strong>.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:14px;">
-      <tr><td style="padding:6px 0;color:#4B5B64;">الأصل</td><td style="padding:6px 0;text-align:left;">{{ order.asset.title }}</td></tr>
-      <tr><td style="padding:6px 0;color:#4B5B64;">المبلغ</td><td style="padding:6px 0;text-align:left;">{{ order.amount|money }} ريال</td></tr>
-      <tr><td style="padding:6px 0;color:#4B5B64;">التسليم</td><td style="padding:6px 0;text-align:left;">بالاستلام من المؤسسة البائعة</td></tr>
+
+    {# Order summary #}
+    <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;direction:rtl;">
+      <tr>
+        <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;border-bottom:1px solid #EEF2F0;">الأصل</td>
+        <td style="padding:8px 0;text-align:left;border-bottom:1px solid #EEF2F0;">{{ order.asset.title }}</td>
+      </tr>
+      <tr>
+        <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;border-bottom:1px solid #EEF2F0;">المبلغ</td>
+        <td style="padding:8px 0;text-align:left;border-bottom:1px solid #EEF2F0;">{{ order.amount|money }} ريال</td>
+      </tr>
+      <tr>
+        <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;">التسليم</td>
+        <td style="padding:8px 0;text-align:left;">بالاستلام من المؤسسة البائعة</td>
+      </tr>
     </table>
 
     {% if is_buyer %}
       {# Pickup (buyer only) #}
-      <div style="margin:20px 0 0;padding:16px;border:1px dashed #C9D6D1;border-radius:10px;">
+      <div dir="rtl" style="margin:20px 0 0;padding:16px;border:1px dashed #C9D6D1;border-radius:10px;text-align:right;direction:rtl;">
         <h2 style="margin:0 0 12px;color:#0F6857;font-size:16px;">الاستلام</h2>
 
         {% if pickup.location_url %}
@@ -22,15 +33,33 @@
           <p style="margin:0 0 12px;color:#4B5B64;font-size:13px;">لم يحدد البائع موقع الاستلام، تواصل معه لتحديده.</p>
         {% endif %}
 
-        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;direction:rtl;">
           {% if pickup.has_contact %}
-            <tr><td style="padding:6px 0;color:#4B5B64;">مسؤول الاستلام</td><td style="padding:6px 0;text-align:left;">{{ pickup.contact_name }}</td></tr>
-            <tr><td style="padding:6px 0;color:#4B5B64;">جوال المسؤول</td><td style="padding:6px 0;text-align:left;"><a href="tel:{{ pickup.contact_phone }}" dir="ltr" style="color:#0F6857;">{{ pickup.contact_phone }}</a></td></tr>
+            <tr>
+              <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;border-bottom:1px solid #EEF2F0;">مسؤول الاستلام</td>
+              <td style="padding:8px 0;text-align:left;border-bottom:1px solid #EEF2F0;">{{ pickup.contact_name }}</td>
+            </tr>
+            <tr>
+              <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;">جوال المسؤول</td>
+              <td style="padding:8px 0;text-align:left;"><a href="tel:{{ pickup.contact_phone }}" dir="ltr" style="color:#0F6857;">{{ pickup.contact_phone }}</a></td>
+            </tr>
           {% else %}
-            <tr><td style="padding:6px 0;color:#4B5B64;">المؤسسة</td><td style="padding:6px 0;text-align:left;">{{ order.seller.name }}</td></tr>
-            <tr><td style="padding:6px 0;color:#4B5B64;">المدينة</td><td style="padding:6px 0;text-align:left;">{{ order.seller.city }}</td></tr>
-            <tr><td style="padding:6px 0;color:#4B5B64;">الجوال</td><td style="padding:6px 0;text-align:left;"><a href="tel:{{ order.seller.phone }}" dir="ltr" style="color:#0F6857;">{{ order.seller.phone }}</a></td></tr>
-            <tr><td style="padding:6px 0;color:#4B5B64;">الإيميل</td><td style="padding:6px 0;text-align:left;"><a href="mailto:{{ order.seller.user.email }}" dir="ltr" style="color:#0F6857;">{{ order.seller.user.email }}</a></td></tr>
+            <tr>
+              <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;border-bottom:1px solid #EEF2F0;">المؤسسة</td>
+              <td style="padding:8px 0;text-align:left;border-bottom:1px solid #EEF2F0;">{{ order.seller.name }}</td>
+            </tr>
+            <tr>
+              <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;border-bottom:1px solid #EEF2F0;">المدينة</td>
+              <td style="padding:8px 0;text-align:left;border-bottom:1px solid #EEF2F0;">{{ order.seller.city }}</td>
+            </tr>
+            <tr>
+              <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;border-bottom:1px solid #EEF2F0;">الجوال</td>
+              <td style="padding:8px 0;text-align:left;border-bottom:1px solid #EEF2F0;"><a href="tel:{{ order.seller.phone }}" dir="ltr" style="color:#0F6857;">{{ order.seller.phone }}</a></td>
+            </tr>
+            <tr>
+              <td width="35%" style="padding:8px 0;color:#4B5B64;text-align:right;">الإيميل</td>
+              <td style="padding:8px 0;text-align:left;"><a href="mailto:{{ order.seller.user.email }}" dir="ltr" style="color:#0F6857;">{{ order.seller.user.email }}</a></td>
+            </tr>
           {% endif %}
         </table>
 
