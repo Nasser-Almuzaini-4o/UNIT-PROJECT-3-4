@@ -5,8 +5,7 @@ from django.db.models import Max, OuterRef, ProtectedError, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from .models import Asset, AssetImage
-
+from .models import Asset, AssetImage, Favorite
 S = Asset.Status
 
 
@@ -184,4 +183,49 @@ def update_images(asset, new_files=(), remove_ids=()):
     next_order = 0 if last is None else last + 1
     for offset, file in enumerate(new_files):
         AssetImage.objects.create(asset=asset, image=file, order=next_order + offset)
-    to_remove.delete()
+
+
+
+
+# ---------------------------------------------------------------- المفضلة
+
+FAVORITE_HIDDEN = (S.DRAFT, S.ARCHIVED)  # أصول لا تظهر في المفضلة (غير منشورة أو مؤرشفة)
+
+
+def favorite_block_reason(user, asset):
+    """سبب يمنع إضافة الأصل للمفضلة، أو None."""
+    if asset.status in FAVORITE_HIDDEN:
+        return "هذا الأصل غير متاح."
+    if asset.institution.user_id == user.id:
+        return "لا يمكنك إضافة أصلك إلى المفضلة."
+    return None
+
+
+def toggle_favorite(user, asset):
+    """يضيف الأصل للمفضلة أو يشيله. ترجع True إذا صار في المفضلة.
+    الإزالة مسموحة دائماً، والإضافة حسب favorite_block_reason."""
+    deleted, _ = Favorite.objects.filter(user=user, asset=asset).delete()
+    if deleted:
+        return False
+    reason = favorite_block_reason(user, asset)
+    if reason:
+        raise ValidationError(reason)
+    Favorite.objects.get_or_create(user=user, asset=asset)
+    return True
+
+
+def favorite_assets(user):
+    """أصول مفضلة المستخدم الظاهرة، الأحدث إضافة أولاً."""
+    added_at = Favorite.objects.filter(user=user, asset=OuterRef("pk")).values("created_at")[:1]
+    return (
+        Asset.objects.filter(favorited_by__user=user)
+        .exclude(status__in=FAVORITE_HIDDEN)
+        .annotate(favorited_at=Subquery(added_at))
+        .order_by("-favorited_at")
+    )
+
+
+def favorites_count(user):
+    if not user.is_authenticated:
+        return 0
+    return Favorite.objects.filter(user=user).exclude(asset__status__in=FAVORITE_HIDDEN).count()

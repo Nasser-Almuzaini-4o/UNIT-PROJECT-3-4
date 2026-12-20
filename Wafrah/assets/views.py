@@ -1,5 +1,5 @@
 from decimal import Decimal, InvalidOperation
-
+from urllib.parse import urlencode
 from cloudinary.exceptions import Error as CloudinaryError
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
@@ -13,7 +13,8 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import verified_institution_required
 from accounts.services import get_institution, is_verified_institution
-
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from . import ai, services
 from .forms import AssetForm, AssetImagesForm
 from .models import Asset, Category
@@ -339,3 +340,59 @@ def ai_suggest(request):
         **suggestion,
         "condition_label": Asset.Condition(suggestion["condition"]).label,
     })
+
+
+
+# ---------------------------------------------------------------- المفضلة
+
+def _wants_json(request):
+    return "application/json" in request.headers.get("Accept", "")
+
+
+def _safe_next(request, fallback):
+    next_url = request.POST.get("next") or request.GET.get("next") or ""
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return fallback
+
+
+@require_POST
+def favorite_toggle(request, pk):
+    asset = get_object_or_404(Asset.objects.select_related("institution"), pk=pk)
+    back = _safe_next(request, reverse("assets:detail", args=[asset.pk]))
+
+    if not request.user.is_authenticated:
+        if _wants_json(request):
+            return JsonResponse({"ok": False, "error": "سجّل الدخول لاستخدام المفضلة."}, status=401)
+        return redirect(f"{reverse('accounts:login')}?{urlencode({'next': back})}")
+
+    try:
+        is_favorite = services.toggle_favorite(request.user, asset)
+    except ValidationError as error:
+        if _wants_json(request):
+            return JsonResponse({"ok": False, "error": error.messages[0]}, status=400)
+        messages.error(request, error.messages[0])
+        return redirect(back)
+
+    if _wants_json(request):
+        return JsonResponse({
+            "ok": True,
+            "asset": asset.pk,
+            "is_favorite": is_favorite,
+            "count": services.favorites_count(request.user),
+        })
+    messages.success(request, "أُضيف إلى المفضلة." if is_favorite else "أُزيل من المفضلة.")
+    return redirect(back)
+
+
+@login_required
+def favorites(request):
+    assets = (
+        services.with_list_price(services.favorite_assets(request.user))
+        .select_related("category", "institution")
+        .prefetch_related("assetimage_set")
+    )
+    page_obj = Paginator(assets, 12).get_page(request.GET.get("page"))
+    return render(request, "assets/favorites.html", {"page_obj": page_obj})

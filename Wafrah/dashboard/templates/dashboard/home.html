@@ -161,8 +161,10 @@
 <section class="section dash-section" aria-labelledby="buyer-title">
   <div class="section-header">
     <h2 id="buyer-title"><i data-lucide="shopping-bag"></i> مشترياتي</h2>
-    <a class="btn btn-text btn-sm" href="{% url 'orders:list' %}">كل طلباتي ({{ buyer.orders_count }})</a>
-  </div>
+    <div class="dash-links">
+      <a class="btn btn-text btn-sm" href="{% url 'assets:favorites' %}"><i data-lucide="heart"></i> المفضلة ({{ buyer.favorites_count }})</a>
+      <a class="btn btn-text btn-sm" href="{% url 'orders:list' %}">كل طلباتي ({{ buyer.orders_count }})</a>
+    </div>  </div>
 
   <div class="dash-grid">
     <div class="card dash-panel">

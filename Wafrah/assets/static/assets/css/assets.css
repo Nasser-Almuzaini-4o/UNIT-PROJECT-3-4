@@ -235,3 +235,14 @@
 .pickup-note i { width: 16px; height: 16px; flex: none; }
 .pickup-contact { margin-top: var(--space-4); }
 .pickup-contact[hidden] { display: none; }
+
+
+/* ---------- المفضلة في صفحة الأصل ---------- */
+.asset-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.asset-title-row h1 { margin: 0; }
+.asset-title-row .favorite-form { flex-shrink: 0; }

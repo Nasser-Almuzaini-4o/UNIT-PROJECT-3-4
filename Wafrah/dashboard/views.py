@@ -5,7 +5,7 @@ from django.db.models import Count, Max, Sum
 from accounts.models import InstitutionProfile
 from accounts.services import get_institution
 from assets.models import Asset
-from assets.services import public_assets
+from assets.services import public_assets , favorites_count
 from auctions.models import Auction
 from auctions.services import close_expired_auctions
 from orders.models import Order
@@ -34,6 +34,7 @@ def _buyer_section(user):
         "orders_count": my_orders.count(),
         "active_bids": active_bids[:5],
         "active_bids_count": active_bids.count(),
+        "favorites_count": favorites_count(user),
     }
 
 
