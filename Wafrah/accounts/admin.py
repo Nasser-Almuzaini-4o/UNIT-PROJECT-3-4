@@ -2,8 +2,7 @@ from django.contrib import admin
 
 from django.utils import timezone
 
-from .models import EmailVerification, IndividualProfile, InstitutionProfile
-
+from .models import Avatar, EmailVerification, IndividualProfile, InstitutionProfile
 @admin.register(IndividualProfile)
 class IndividualProfileAdmin(admin.ModelAdmin):
     list_display = ("user", "phone", "city", "created_at")
@@ -43,3 +42,10 @@ class EmailVerificationAdmin(admin.ModelAdmin):
     readonly_fields = ("user", "new_email", "sent_at", "attempts", "created_at")
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(Avatar)
+class AvatarAdmin(admin.ModelAdmin):
+    list_display = ("user", "updated_at")
+    search_fields = ("user__username", "user__email")
+    list_select_related = ("user",)

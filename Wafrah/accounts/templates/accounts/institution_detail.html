@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static %}
+{% load static avatars %}
 
 {% block title %}{{ institution.name }}{% endblock %}
 
@@ -9,7 +9,7 @@
 
 {% block content %}
 <section class="card institution-header">
-  <div class="institution-logo institution-logo-lg" aria-hidden="true">{{ institution.name|slice:":1" }}</div>
+  {% institution_logo institution size="lg" %}
   <div>
     <div class="card-title-row">
       <h1>{{ institution.name }}</h1>

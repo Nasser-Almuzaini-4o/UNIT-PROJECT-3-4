@@ -3,6 +3,8 @@ import secrets
 import smtplib
 from datetime import timedelta
 
+import cloudinary.uploader
+from cloudinary.exceptions import Error as CloudinaryError
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
@@ -13,8 +15,7 @@ from django.db.models import F
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from .models import EmailVerification, IndividualProfile, InstitutionProfile
-
+from .models import Avatar, EmailVerification, IndividualProfile, InstitutionProfile
 logger = logging.getLogger(__name__)
 
 Status = InstitutionProfile.Status
@@ -214,3 +215,71 @@ def cancel_email_change(user):
     """يحذف طلب تغيير البريد. ترجع True إذا كان فيه طلب."""
     deleted, _ = EmailVerification.objects.filter(user=user).exclude(new_email="").delete()
     return bool(deleted)
+
+
+
+# ---------------------------------------------------------------- صورة الحساب
+
+AVATAR_SIZES = {"sm": 38, "md": 56, "lg": 96}
+
+
+def get_avatar(user):
+    """صورة الحساب أو None."""
+    if not getattr(user, "is_authenticated", False):
+        return None
+    try:
+        return user.avatar
+    except Avatar.DoesNotExist:
+        return None
+
+
+def avatar_url(user, size="md"):
+    """رابط الصورة مقصوصة مربعة بحجم مناسب (ضعف الحجم للشاشات الدقيقة)، أو "" بدون صورة."""
+    avatar = get_avatar(user)
+    if avatar is None or not avatar.image:
+        return ""
+    px = AVATAR_SIZES.get(size, AVATAR_SIZES["md"]) * 2
+    return avatar.image.build_url(
+        secure=True, width=px, height=px, crop="fill", gravity="auto",
+        fetch_format="auto", quality="auto",
+    )
+
+
+def avatar_initial(user):
+    """الحرف الأول للعرض بدون صورة: اسم المؤسسة، أو الاسم الأول، أو اسم المستخدم."""
+    if not getattr(user, "is_authenticated", False):
+        return "؟"
+    institution = get_institution(user)
+    name = (institution.name if institution else "") or user.first_name or user.username
+    return name.strip()[:1].upper() or "؟"
+
+
+def _destroy_cloudinary(public_id):
+    if not public_id:
+        return
+    try:
+        cloudinary.uploader.destroy(public_id, invalidate=True)
+    except (CloudinaryError, OSError):
+        logger.warning("Could not delete old avatar %s", public_id)
+
+
+def set_avatar(user, file):
+    """يرفع صورة جديدة ويحذف القديمة من Cloudinary. يرمي CloudinaryError لو فشل الرفع."""
+    avatar = get_avatar(user)
+    old_public_id = avatar.image.public_id if avatar and avatar.image else None
+    if avatar is None:
+        avatar = Avatar(user=user)
+    avatar.image = file
+    avatar.save()
+    _destroy_cloudinary(old_public_id)
+    return avatar
+
+
+def remove_avatar(user):
+    avatar = get_avatar(user)
+    if avatar is None:
+        return False
+    public_id = avatar.image.public_id if avatar.image else None
+    avatar.delete()
+    _destroy_cloudinary(public_id)
+    return True

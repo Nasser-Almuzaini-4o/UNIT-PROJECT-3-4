@@ -4,14 +4,18 @@ from django.core.exceptions import ValidationError
 
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
 
-# يحوّل الأرقام العربية (٠١٢...) والفارسية (۰۱۲...) إلى أرقام إنجليزية
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
-
 def validate_max_5mb(file):
-    if file.size > MAX_UPLOAD_SIZE:
-        raise ValidationError("حجم الملف يجب ألا يتجاوز 5 ميجابايت.")
 
+    if getattr(file, "_committed", False):
+        return
+    try:
+        size = file.size
+    except (OSError, ValueError):
+        return
+    if size > MAX_UPLOAD_SIZE:
+        raise ValidationError("حجم الملف يجب ألا يتجاوز 5 ميجابايت.")
 
 def to_ascii_digits(value):
     return (value or "").translate(_DIGITS)

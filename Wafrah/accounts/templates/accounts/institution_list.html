@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static %}
+{% load static avatars %}
 
 {% block title %}المؤسسات{% endblock %}
 
@@ -35,7 +35,7 @@
   <div class="grid">
     {% for institution in page_obj %}
       <article class="card institution-card">
-        <div class="institution-logo" aria-hidden="true">{{ institution.name|slice:":1" }}</div>
+        {% institution_logo institution %}
         <div class="card-body">
           <h2 class="card-title">
             <a href="{% url 'accounts:institution' institution.pk %}">{{ institution.name }}</a>

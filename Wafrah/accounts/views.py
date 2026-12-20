@@ -12,7 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-
+from cloudinary.exceptions import Error as CloudinaryError
 from assets.services import public_assets, with_list_price
 
 from . import services
@@ -25,6 +25,7 @@ from .forms import (
     UserUpdateForm,
     VerificationDecisionForm,
     VerifyCodeForm,
+    AvatarForm
 )
 from .models import EmailVerification, InstitutionProfile
 
@@ -260,7 +261,6 @@ def profile(request):
         "pending_email": services.pending_email_change(request.user),
     })
 
-
 @login_required
 def profile_edit(request):
     institution = services.get_institution(request.user)
@@ -278,12 +278,19 @@ def profile_edit(request):
     if request.method == "POST":
         user_form = UserForm(request.POST, instance=request.user)
         profile_form = build_profile_form(request.POST, request.FILES)
-        if user_form.is_valid() and (profile_form is None or profile_form.is_valid()):
+        avatar_form = AvatarForm(request.POST, request.FILES)
+        forms_valid = (
+            user_form.is_valid()
+            and (profile_form is None or profile_form.is_valid())
+            and avatar_form.is_valid()
+        )
+        if forms_valid:
             new_email = user_form.cleaned_data["email"]
             email_changed = new_email.lower() != (current_email or "").lower()
             # البريد لا يتغير هنا أبداً: يتغير فقط بعد تأكيد الكود
             user_form.instance.email = current_email
             resubmitted = services.update_profile(user_form, profile_form)
+            _save_avatar(request, avatar_form)
 
             if email_changed:
                 if not services.can_resend_code(request.user):
@@ -309,14 +316,30 @@ def profile_edit(request):
     else:
         user_form = UserForm(instance=request.user)
         profile_form = build_profile_form()
+        avatar_form = AvatarForm()
 
     return render(request, "accounts/profile_edit.html", {
         "user_form": user_form,
         "profile_form": profile_form,
+        "avatar_form": avatar_form,
+        "has_avatar": services.get_avatar(request.user) is not None,
         "institution": institution,
     })
 
 
+def _save_avatar(request, avatar_form):
+    """يرفع الصورة الجديدة أو يزيل الحالية. فشل الرفع ما يلغي باقي التعديلات."""
+    photo = avatar_form.cleaned_data.get("photo")
+    try:
+        if photo:
+            services.set_avatar(request.user, photo)
+        elif avatar_form.cleaned_data.get("remove_photo"):
+            services.remove_avatar(request.user)
+    except (CloudinaryError, OSError):
+        messages.warning(request, "حفظنا بقية التعديلات، لكن تعذر رفع الصورة الآن. حاول مرة أخرى.")
+
+
+        
 # ---------------------------------------------------------------- المؤسسات
 
 def institution_list(request):
@@ -324,7 +347,7 @@ def institution_list(request):
     city = request.GET.get("city", "").strip()
 
     verified = InstitutionProfile.objects.filter(status=Status.VERIFIED)
-    institutions = verified
+    institutions = verified.select_related("user__avatar")
     if q:
         institutions = institutions.filter(name__icontains=q)
     if city:
@@ -344,7 +367,7 @@ def institution_list(request):
 
 
 def institution_detail(request, pk):
-    institution = get_object_or_404(InstitutionProfile, pk=pk)
+    institution = get_object_or_404(InstitutionProfile.objects.select_related("user__avatar"), pk=pk)
     if institution.status != Status.VERIFIED:
         is_owner = request.user.is_authenticated and institution.user_id == request.user.id
         if not (is_owner or request.user.has_perm("accounts.verify_institution")):

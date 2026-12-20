@@ -119,3 +119,39 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* ---------- صورة الحساب ---------- */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.avatar-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  margin-bottom: var(--space-2);
+}
+.avatar-preview { transition: opacity var(--transition-fast); }
+.avatar-preview.is-removing { opacity: 0.35; }
+.avatar-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.avatar-controls input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* إطار التركيز على زر الاختيار لما يوصل له المستخدم بالكيبورد */
+.avatar-controls:has(input[type="file"]:focus-visible) label.btn {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.avatar-controls .btn { display: inline-flex; align-items: center; gap: var(--space-2); }

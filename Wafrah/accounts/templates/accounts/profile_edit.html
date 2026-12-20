@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static %}
+{% load static avatars %}
 
 {% block title %}تعديل الملف{% endblock %}
 
@@ -19,9 +19,29 @@
   {% csrf_token %}
   {{ user_form.non_field_errors }}
 
+  <h2 class="form-section-title">{% if institution %}شعار المؤسسة{% else %}صورة الحساب{% endif %}</h2>
+  <div class="avatar-editor" data-avatar-editor>
+    <div class="avatar-preview" data-avatar-preview>
+      {% user_avatar user size="lg" %}
+    </div>
+    <div class="avatar-controls">
+      <label for="{{ avatar_form.photo.id_for_label }}" class="btn btn-secondary">
+        <i data-lucide="camera"></i> {% if has_avatar %}تغيير الصورة{% else %}اختيار صورة{% endif %}
+      </label>
+      {{ avatar_form.photo }}
+      {% if has_avatar %}
+        <label class="form-check">
+          {{ avatar_form.remove_photo }} {{ avatar_form.remove_photo.label }}
+        </label>
+      {% endif %}
+      <small class="form-help" data-avatar-help>{{ avatar_form.photo.help_text }}</small>
+      {{ avatar_form.photo.errors }}
+    </div>
+  </div>
+
   <h2 class="form-section-title">الحساب</h2>
   <div class="form-grid">
-        {% if not institution %}
+    {% if not institution %}
       {% include "accounts/partials/field.html" with field=user_form.first_name %}
       {% include "accounts/partials/field.html" with field=user_form.last_name %}
     {% endif %}
@@ -51,4 +71,8 @@
     <a class="btn btn-text" href="{% url 'accounts:profile' %}">إلغاء</a>
   </div>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/profile_edit.js' %}" defer></script>
 {% endblock %}

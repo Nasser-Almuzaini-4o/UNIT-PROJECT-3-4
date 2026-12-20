@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from .storage import private_storage
 from .validators import validate_cr_number, validate_max_5mb
-
+from cloudinary.models import CloudinaryField
 class IndividualProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     phone = models.CharField(max_length=20)
@@ -80,3 +80,18 @@ class EmailVerification(models.Model):
     def __str__(self):
         purpose = "تغيير بريد" if self.new_email else "تفعيل حساب"
         return f"{purpose}: {self.user.username}"
+
+
+
+class Avatar(models.Model):
+    """صورة الحساب (اختيارية) لكل المستخدمين: أفراد ومؤسسات وفريق المنصة.
+    للمؤسسة تظهر كشعار في صفحات المؤسسات."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="avatar"
+    )
+    image = CloudinaryField("image", folder="wafrah/avatars")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"صورة {self.user.username}"

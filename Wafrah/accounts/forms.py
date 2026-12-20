@@ -1,10 +1,16 @@
 from django import forms
+from django.core.validators import FileExtensionValidator
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 from .models import IndividualProfile, InstitutionProfile
-from .validators import normalize_cr_number, normalize_phone, phone_variants, validate_cr_number
-
+from .validators import (
+    normalize_cr_number,
+    normalize_phone,
+    phone_variants,
+    validate_cr_number,
+    validate_max_5mb,
+)
 PHONE_WIDGET = forms.TextInput(attrs={
     "inputmode": "tel",
     "placeholder": "05XXXXXXXX",
@@ -161,3 +167,23 @@ class VerifyCodeForm(forms.Form):
             "autofocus": True,
         }),
     )
+
+
+
+class AvatarForm(forms.Form):
+    """صورة الحساب: رفع صورة جديدة أو إزالة الحالية. الاثنين اختياريين."""
+
+    photo = forms.ImageField(
+        label="صورة الحساب",
+        required=False,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), validate_max_5mb],
+        widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        help_text="اختيارية. JPG أو PNG أو WebP حتى 5 ميجابايت. الأفضل صورة مربعة.",
+    )
+    remove_photo = forms.BooleanField(label="إزالة الصورة الحالية", required=False)
+
+    def clean(self):
+        data = super().clean()
+        if data.get("photo") and data.get("remove_photo"):
+            data["remove_photo"] = False  # صورة جديدة تكفي، ما نحذف ونرفع بنفس الوقت
+        return data
