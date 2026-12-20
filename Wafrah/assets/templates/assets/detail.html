@@ -1,6 +1,5 @@
 {% extends "main/base.html" %}
-{% load static wafrah_filters %}
-
+{% load static wafrah_filters favorites %}
 {% block title %}{{ asset.title }}{% endblock %}
 
 {% block extra_css %}
@@ -41,7 +40,10 @@
       <span class="badge {% if asset.sale_type == 'auction' %}badge-info{% else %}badge-success{% endif %}">{{ asset.get_sale_type_display }}</span>
       {% include "assets/partials/status_badge.html" %}
     </div>
-    <h1>{{ asset.title }}</h1>
+    <div class="asset-title-row">
+      <h1>{{ asset.title }}</h1>
+      {% favorite_button asset label=True %}
+    </div>
     <a class="asset-institution" href="{% url 'accounts:institution' asset.institution.pk %}">
       <i data-lucide="building-2"></i> {{ asset.institution.name }}
     </a>

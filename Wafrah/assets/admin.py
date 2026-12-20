@@ -2,8 +2,7 @@ from django.contrib import admin
 
 
 
-from .models import Asset, AssetImage, Category
-
+from .models import Asset, AssetImage, Category, Favorite
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -24,3 +23,15 @@ class AssetAdmin(admin.ModelAdmin):
     list_filter = ("status", "category", "sale_type")
     list_select_related = ("institution", "category")
     inlines = [AssetImageInline]
+
+
+
+@admin.register(Favorite)
+class FavoriteAdmin(admin.ModelAdmin):
+    list_display = ("user", "asset", "created_at")
+    search_fields = ("user__username", "asset__title")
+    list_select_related = ("user", "asset")
+    readonly_fields = ("user", "asset", "created_at")
+
+    def has_add_permission(self, request):
+        return False

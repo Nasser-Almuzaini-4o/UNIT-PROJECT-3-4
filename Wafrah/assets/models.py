@@ -4,7 +4,7 @@ from cloudinary.models import CloudinaryField
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-
+from django.conf import settings
 from accounts.models import InstitutionProfile
 
 from .validators import validate_google_maps_url
@@ -92,3 +92,23 @@ class AssetImage(models.Model):
 
     def __str__(self):
         return f"{self.asset} #{self.order}"
+
+
+
+class Favorite(models.Model):
+    """أصل في مفضلة مستخدم. مرة واحدة لكل مستخدم وأصل."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favorites"
+    )
+    asset = models.ForeignKey(Asset, on_delete=models.CASCADE, related_name="favorited_by")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "asset"], name="unique_favorite_per_user"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} ♥ {self.asset}"

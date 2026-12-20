@@ -1,13 +1,14 @@
-{% load wafrah_filters %}
+{% load wafrah_filters favorites %}
 {% url 'assets:detail' asset.pk as detail_url %}
-<article class="card asset-card">
+<article class="card asset-card" id="asset-{{ asset.pk }}" data-favorite-card>
   {% with image=asset.assetimage_set.all.0 %}
     {% if image %}
-      <a class="card-media" href="{{ detail_url }}"><img src="{{ image.image.url }}" alt="{{ asset.title }}" loading="lazy"></a>
+      <a class="card-media" href="{{ detail_url }}"><img src="{{ image.image.url }}" alt="{{ asset.title }}" loading="lazy">{% if asset.status != "available" %}<span class="badge badge-warning">{{ asset.get_status_display }}</span>{% endif %}</a>
     {% else %}
-      <a class="card-media card-media-empty" href="{{ detail_url }}" aria-label="{{ asset.title }}"><i data-lucide="image-off"></i></a>
+      <a class="card-media card-media-empty" href="{{ detail_url }}" aria-label="{{ asset.title }}"><i data-lucide="image-off"></i>{% if asset.status != "available" %}<span class="badge badge-warning">{{ asset.get_status_display }}</span>{% endif %}</a>
     {% endif %}
   {% endwith %}
+  {% favorite_button asset %}
   <div class="card-body">
     <span class="card-meta">{{ asset.category.name }} · {{ asset.city }}</span>
     <h3 class="card-title"><a href="{{ detail_url }}">{{ asset.title }}</a></h3>

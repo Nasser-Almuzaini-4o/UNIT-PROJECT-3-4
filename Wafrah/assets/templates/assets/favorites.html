@@ -1,0 +1,33 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}المفضلة{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/css/assets.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>المفضلة</h1>
+  <p class="page-subtitle">الأصول اللي حفظتها للرجوع لها. اضغط القلب لإزالة أي أصل.</p>
+</div>
+
+<section data-favorites-page>
+  {% if page_obj.object_list %}
+    <div class="grid">
+      {% for asset in page_obj %}
+        {% include "assets/partials/asset_card.html" %}
+      {% endfor %}
+    </div>
+    {% include "accounts/partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state">
+      <i data-lucide="heart"></i>
+      <h3>مفضلتك فاضية</h3>
+      <p>اضغط على القلب في أي أصل يعجبك عشان تحفظه هنا وترجع له بسهولة.</p>
+      <a class="btn btn-primary" href="{% url 'assets:list' %}">تصفح السوق</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

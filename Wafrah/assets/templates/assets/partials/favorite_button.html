@@ -1,0 +1,23 @@
+{% if show %}
+  {% if is_authenticated %}
+    <form method="post" action="{% url 'assets:favorite_toggle' asset.pk %}" class="favorite-form" data-favorite-form data-asset="{{ asset.pk }}">
+      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit"
+              class="favorite-btn{% if label %} favorite-btn-label{% endif %}{% if is_favorite %} is-active{% endif %}"
+              aria-pressed="{{ is_favorite|yesno:'true,false' }}"
+              aria-label="{% if is_favorite %}إزالة من المفضلة{% else %}إضافة إلى المفضلة{% endif %}"
+              title="{% if is_favorite %}إزالة من المفضلة{% else %}إضافة إلى المفضلة{% endif %}">
+        <i data-lucide="heart"></i>
+        {% if label %}<span data-favorite-text>{% if is_favorite %}في المفضلة{% else %}أضف للمفضلة{% endif %}</span>{% endif %}
+      </button>
+    </form>
+  {% else %}
+    <a class="favorite-btn{% if label %} favorite-btn-label{% endif %} favorite-form"
+       href="{% url 'accounts:login' %}?next={{ next|urlencode }}"
+       aria-label="سجّل الدخول لإضافة الأصل إلى المفضلة" title="سجّل الدخول لإضافة الأصل إلى المفضلة">
+      <i data-lucide="heart"></i>
+      {% if label %}<span>أضف للمفضلة</span>{% endif %}
+    </a>
+  {% endif %}
+{% endif %}

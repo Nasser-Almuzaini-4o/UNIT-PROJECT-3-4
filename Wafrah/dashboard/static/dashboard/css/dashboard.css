@@ -89,3 +89,13 @@
 .status-tiles a:hover,
 .status-tiles a:focus-visible { border-color: var(--color-primary); }
 .tile-count { font-size: var(--font-size-lg); font-weight: var(--font-bold); }
+ 
+/* روابط رأس قسم المشتريات */
+.dash-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dash-links .btn { display: inline-flex; align-items: center; gap: var(--space-1); }
+.dash-links svg.lucide { width: 16px; height: 16px; }

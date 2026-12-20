@@ -2058,3 +2058,83 @@ input[type="radio"] {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================
+   المفضلة (زر القلب على البطاقات وصفحة الأصل)
+   ========================================================== */
+.asset-card { position: relative; }
+
+.asset-card .favorite-form {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-3);
+  z-index: 1;
+  margin: 0;
+}
+
+.favorite-form { margin: 0; }
+
+.favorite-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-floating);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.favorite-btn svg.lucide { width: 20px; height: 20px; }
+.favorite-btn:hover { color: var(--color-danger); border-color: var(--color-danger); }
+.favorite-btn:active { transform: scale(0.92); }
+.favorite-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.favorite-btn:disabled { opacity: 0.6; cursor: progress; }
+
+.favorite-btn.is-active { color: var(--color-danger); border-color: var(--color-danger); }
+.favorite-btn.is-active svg.lucide { fill: currentColor; }
+
+/* مع نص (صفحة الأصل) */
+.favorite-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+  padding: 0 var(--space-4);
+  box-shadow: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+}
+
+/* شارة العدد بجانب رابط المفضلة في الـ navbar */
+.favorites-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  color: var(--color-surface);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-bold);
+  line-height: 1;
+}
+.favorites-count[hidden] { display: none; }
+
+/* رسالة خطأ عائمة */
+.favorite-alert {
+  position: fixed;
+  bottom: var(--space-6);
+  inset-inline: var(--space-4);
+  max-width: 480px;
+  margin-inline: auto;
+  z-index: 100;
+}
+.favorite-alert[hidden] { display: none; }
