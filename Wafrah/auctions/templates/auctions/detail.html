@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static wafrah_filters %}
+{% load static wafrah_filters favorites %}
 
 {% block title %}{{ auction.asset.title }}{% endblock %}
 
@@ -17,7 +17,10 @@
 {# Page header #}
 <div class="page-header">
   <div>
-    <h1>{{ auction.asset.title }}</h1>
+    <div class="title-row">
+      <h1>{{ auction.asset.title }}</h1>
+      {% favorite_button auction.asset label=True %}
+    </div>
     <p class="page-subtitle">{{ auction.asset.category.name }} · {{ auction.asset.city }}</p>
   </div>
   {% if list_url %}

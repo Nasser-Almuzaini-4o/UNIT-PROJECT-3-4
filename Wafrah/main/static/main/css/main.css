@@ -2138,3 +2138,26 @@ input[type="radio"] {
   z-index: 100;
 }
 .favorite-alert[hidden] { display: none; }
+
+
+/* Favorites count on sidebar icon */
+.sidebar-icon {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.sidebar-icon .favorites-count {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -10px;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+
+/* Favorite button above the card link */
+.asset-card .favorite-form {
+  z-index: 2;
+}
