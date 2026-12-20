@@ -83,6 +83,13 @@ class Auction(models.Model):
             return self.start_price
         return self.current_amount + self.min_increment
 
+    # Quick bid options (one and two increments above the minimum)
+    @property
+    def quick_bids(self):
+        base = self.next_min_bid
+        step = self.min_increment
+        return [base + step, base + step * 2]
+
 
 # Bid
 class Bid(models.Model):

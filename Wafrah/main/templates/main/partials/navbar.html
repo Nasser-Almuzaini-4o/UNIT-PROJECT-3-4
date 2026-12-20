@@ -1,3 +1,4 @@
+{% load favorites %}
 {# Shared URLs (empty if the app is not built yet) #}
 {% url 'main:home' as home_url %}
 {% url 'main:mode' as mode_url %}
@@ -5,6 +6,7 @@
 {% url 'assets:mine' as mine_url %}
 {% url 'auctions:list' as auctions_url %}
 {% url 'auctions:my_bids' as my_bids_url %}
+{% url 'assets:favorites' as favorites_url %}
 {% url 'orders:list' as orders_url %}
 {% url 'orders:sales' as sales_url %}
 {% url 'dashboard:home' as dashboard_url %}
@@ -95,15 +97,28 @@
           <i data-lucide="coins"></i><span class="sidebar-label">مزايداتي</span>
         </a>
       {% endif %}
+            {# Favorites #}
+      {% if favorites_url %}
+        {% favorites_count as fav_count %}
+        <a class="sidebar-item{% if ns == 'assets' and page == 'favorites' %} sidebar-item-active{% endif %}"
+           href="{{ favorites_url }}" data-label="المفضلة"
+           {% if ns == 'assets' and page == 'favorites' %}aria-current="page"{% endif %}>
+          <span class="sidebar-icon">
+            <i data-lucide="heart"></i>
+            <span class="favorites-count notranslate" translate="no" data-favorites-count{% if not fav_count %} hidden{% endif %}>{{ fav_count }}</span>
+          </span>
+          <span class="sidebar-label">المفضلة</span>
+        </a>
+      {% endif %}
 
       {# Verified institution links #}
       {% if user.institutionprofile.status == "verified" %}
 
         {# My assets #}
         {% if mine_url %}
-          <a class="sidebar-item{% if ns == 'assets' and page != 'list' and page != 'detail' %} sidebar-item-active{% endif %}"
+          <a class="sidebar-item{% if ns == 'assets' and page != 'list' and page != 'detail' and page != 'favorites' %} sidebar-item-active{% endif %}"
              href="{{ mine_url }}" data-label="أصولي"
-             {% if ns == 'assets' and page != 'list' and page != 'detail' %}aria-current="page"{% endif %}>
+             {% if ns == 'assets' and page != 'list' and page != 'detail' and page != 'favorites' %}aria-current="page"{% endif %}>
             <i data-lucide="layers"></i><span class="sidebar-label">أصولي</span>
           </a>
         {% endif %}

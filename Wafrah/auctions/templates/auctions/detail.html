@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static wafrah_filters %}
+{% load static wafrah_filters favorites %}
 
 {% block title %}{{ auction.asset.title }}{% endblock %}
 
@@ -17,7 +17,10 @@
 {# Page header #}
 <div class="page-header">
   <div>
-    <h1>{{ auction.asset.title }}</h1>
+    <div class="title-row">
+      <h1>{{ auction.asset.title }}</h1>
+      {% favorite_button auction.asset label=True %}
+    </div>
     <p class="page-subtitle">{{ auction.asset.category.name }} · {{ auction.asset.city }}</p>
   </div>
   {% if list_url %}
@@ -93,6 +96,16 @@
       {% endif %}
       <form class="form" method="post" action="{% url 'auctions:bid' auction.pk %}" novalidate>
         {% csrf_token %}
+
+        {# Quick bids #}
+        <div class="quick-bids" role="group" aria-label="مبالغ مقترحة">
+          {% for amount in auction.quick_bids %}
+            <button class="quick-bid notranslate" translate="no" type="button" data-amount="{{ amount|stringformat:'d' }}" aria-pressed="false">
+              {{ amount|money }} <small>ريال</small>
+            </button>
+          {% endfor %}
+        </div>
+
         <div class="form-group">
           {{ bid_form.amount.label_tag }}
           {{ bid_form.amount }}
@@ -244,6 +257,30 @@
         thumb.classList.add("is-active");
       });
     });
+  })();
+
+  // Quick bid buttons
+  (function () {
+    const buttons = document.querySelectorAll(".quick-bid");
+    if (!buttons.length) return;
+
+    const input = buttons[0].closest("form").querySelector('[name="amount"]');
+    if (!input) return;
+
+    const select = (active) => {
+      buttons.forEach((button) => button.setAttribute("aria-pressed", button === active));
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.amount;
+        select(button);
+        input.focus();
+      });
+    });
+
+    // Typing clears the selection
+    input.addEventListener("input", () => select(null));
   })();
 </script>
 {% endblock %}
