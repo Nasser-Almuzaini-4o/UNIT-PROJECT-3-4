@@ -183,3 +183,10 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/* Institution with logo */
+.institution-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

@@ -1,4 +1,4 @@
-{% load favorites %}
+{% load favorites avatars %}
 {# Shared URLs (empty if the app is not built yet) #}
 {% url 'main:home' as home_url %}
 {% url 'main:mode' as mode_url %}
@@ -249,7 +249,7 @@
     {% if user.is_authenticated %}
       <details class="account-menu">
         <summary aria-label="قائمة الحساب">
-          <span class="avatar notranslate" translate="no">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          {% user_avatar request.user %}
         </summary>
 
         <div class="menu">
