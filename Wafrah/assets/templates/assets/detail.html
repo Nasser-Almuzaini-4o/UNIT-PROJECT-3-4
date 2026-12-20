@@ -16,17 +16,20 @@
 <div class="asset-detail">
   <section class="asset-gallery" aria-label="صور الأصل">
     {% if images %}
-      {% with main=images.0 %}
-        <a class="gallery-main" href="{{ main.image.url }}" target="_blank" rel="noopener">
-          <img src="{{ main.image.url }}" alt="{{ asset.title }}">
-        </a>
+        {% with main=images.0 %}
+        <div class="gallery-main">
+          <img src="{{ main.image.url }}" alt="صورة 1 من {{ asset.title }}" data-gallery-main>
+        </div>
       {% endwith %}
       {% if images|length > 1 %}
         <div class="gallery-thumbs">
-          {% for image in images|slice:"1:" %}
-            <a href="{{ image.image.url }}" target="_blank" rel="noopener">
-              <img src="{{ image.image.url }}" alt="صورة {{ forloop.counter|add:1 }} من {{ asset.title }}" loading="lazy">
-            </a>
+          {% for image in images %}
+            <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}"
+                    data-gallery-thumb="{{ image.image.url }}"
+                    aria-label="عرض الصورة {{ forloop.counter }}"
+                    aria-current="{{ forloop.first|yesno:'true,false' }}">
+              <img src="{{ image.image.url }}" alt="" loading="lazy">
+            </button>
           {% endfor %}
         </div>
       {% endif %}
@@ -134,4 +137,10 @@
     {% endif %}
   </section>
 {% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{% static 'assets/js/asset_detail.js' %}" defer></script>
 {% endblock %}
