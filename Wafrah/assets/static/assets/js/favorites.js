@@ -1,5 +1,4 @@
 // المفضلة: زر القلب يشتغل بدون إعادة تحميل الصفحة.
-// بدون JavaScript يشتغل الزر كنموذج عادي ويرجع لنفس الصفحة.
 (() => {
   const setState = (form, active) => {
     const button = form.querySelector("button");
@@ -39,13 +38,11 @@
         alertBox(data.error);
         return;
       }
-      // كل أزرار نفس الأصل في الصفحة (البطاقة وصفحة الأصل)
       document
         .querySelectorAll(`[data-favorite-form][data-asset="${data.asset}"]`)
         .forEach((item) => setState(item, data.is_favorite));
       updateCount(data.count);
 
-      // في صفحة المفضلة: الإزالة تشيل البطاقة
       if (!data.is_favorite && document.querySelector("[data-favorites-page]")) {
         form.closest("[data-favorite-card]")?.remove();
         if (!document.querySelector("[data-favorites-page] [data-favorite-card]")) {
@@ -53,13 +50,12 @@
         }
       }
     } catch (error) {
-      form.submit(); // لو فشل الاتصال: نرسل النموذج العادي
+      form.submit(); 
     } finally {
       button.disabled = false;
     }
   });
 
-  // رسالة خطأ بسيطة بدون نوافذ المتصفح
   function alertBox(message) {
     let box = document.querySelector("[data-favorite-alert]");
     if (!box) {

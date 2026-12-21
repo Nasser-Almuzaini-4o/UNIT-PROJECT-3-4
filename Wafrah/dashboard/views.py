@@ -16,7 +16,6 @@ from auctions.services import close_expired_auctions
 from orders.models import Order
 from orders.services import expire_orders
 
-# قيم الحالات حرفياً كما في القسم 5 من المرجع
 PENDING_PAYMENT = "pending_payment"
 PAID_STATUSES = ("paid", "completed")
 LIVE_AUCTION_STATUSES = (Auction.Status.SCHEDULED, Auction.Status.ACTIVE)
@@ -27,7 +26,6 @@ def _buyer_section(user):
     my_orders = Order.objects.filter(buyer=user)
     pending = my_orders.filter(status=PENDING_PAYMENT)
     paid = my_orders.filter(status__in=PAID_STATUSES).aggregate(total=Sum("amount"), count=Count("id"))
-    # الفلترة قبل annotate تجعل Max تحسب مزايدات هذا المستخدم فقط
     active_bids = (
         Auction.objects.filter(bid__bidder=user, status__in=Auction.OPEN_STATUSES)
         .annotate(my_bid=Max("bid__amount"))
@@ -47,7 +45,6 @@ def _buyer_section(user):
 
 
 def _seller_section(institution):
-    """المؤسسة الموثقة: قرارات معلقة (أقدم 5)، المبيعات، والأصول حسب الحالة."""
     asset_counts = dict(
         Asset.objects.filter(institution=institution)
         .values_list("status")
@@ -87,7 +84,6 @@ def _seller_section(institution):
 
 
 def _staff_section(user):
-    """فريق المنصة: كل جزء يظهر حسب صلاحيته. ترجع None لمن ليس له شيء."""
     data = {}
     if user.has_perm("accounts.verify_institution"):
         pending = InstitutionProfile.objects.filter(
@@ -162,7 +158,6 @@ def _attention(buyer, seller, staff):
 
 @login_required
 def home(request):
-    # تحديث الحالات المنتهية قبل العرض حتى لا تظهر حالة قديمة (القسم 11)
     close_expired_auctions()
     expire_orders()
 
@@ -174,12 +169,10 @@ def home(request):
     seller = _seller_section(institution) if is_verified else None
     staff = _staff_section(user)
 
-    # الفرد يرى المشتريات دائماً، والمؤسسة الموثقة وفريق المنصة فقط إذا كان لهم نشاط شراء
     has_buying = any(
         (buyer["orders_count"], buyer["active_bids_count"], buyer["favorites_count"])
     )
     show_buyer = has_buying or not (staff or seller)
-    # روابط التنقل بين الأقسام تظهر فقط إذا كان في الصفحة أكثر من قسم
     sections = [
         (anchor, label, icon)
         for anchor, label, icon, shown in (

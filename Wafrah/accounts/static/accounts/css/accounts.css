@@ -149,7 +149,6 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-/* إطار التركيز على زر الاختيار لما يوصل له المستخدم بالكيبورد */
 .avatar-controls:has(input[type="file"]:focus-visible) label.btn {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

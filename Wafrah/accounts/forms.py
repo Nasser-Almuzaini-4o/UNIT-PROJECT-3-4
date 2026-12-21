@@ -52,7 +52,6 @@ class RegisterUserForm(UserCreationForm):
 
 
 class InstitutionRegisterUserForm(RegisterUserForm):
-    """حساب المؤسسة بدون اسم شخصي: اسم المؤسسة في بروفايلها."""
 
     first_name = None
     last_name = None
@@ -171,7 +170,6 @@ class VerifyCodeForm(forms.Form):
 
 
 class AvatarForm(forms.Form):
-    """صورة الحساب: رفع صورة جديدة أو إزالة الحالية. الاثنين اختياريين."""
 
     photo = forms.ImageField(
         label="صورة الحساب",
@@ -185,5 +183,5 @@ class AvatarForm(forms.Form):
     def clean(self):
         data = super().clean()
         if data.get("photo") and data.get("remove_photo"):
-            data["remove_photo"] = False  # صورة جديدة تكفي، ما نحذف ونرفع بنفس الوقت
+            data["remove_photo"] = False 
         return data

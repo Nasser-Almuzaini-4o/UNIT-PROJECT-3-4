@@ -34,8 +34,7 @@ class InstitutionProfileAdmin(admin.ModelAdmin):
 
 @admin.register(EmailVerification)
 class EmailVerificationAdmin(admin.ModelAdmin):
-    """للمتابعة فقط: الكود المشفّر لا يُعرض، وexpires_at قابل للتعديل لاختبار الانتهاء."""
-
+   
     list_display = ("user", "new_email", "sent_at", "expires_at", "attempts")
     search_fields = ("user__username", "user__email", "new_email")
     fields = ("user", "new_email", "sent_at", "expires_at", "attempts", "created_at")

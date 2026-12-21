@@ -9,10 +9,8 @@ from .models import Asset, AssetImage, Favorite
 S = Asset.Status
 
 
-# ---------------------------------------------------------------- عقد الحالات (القسم 11)
 
 def publish_asset(asset):
-    """مسودة -> معروض. يستخدمه assets:publish و auctions:create. يحتاج صورة واحدة على الأقل."""
     if not asset.assetimage_set.exists():
         raise ValidationError("أضف صورة واحدة على الأقل قبل النشر.")
     updated = Asset.objects.filter(pk=asset.pk, status=S.DRAFT).update(
@@ -24,7 +22,6 @@ def publish_asset(asset):
 
 
 def reserve_asset(asset):
-    """معروض -> محجوز بتحديث مشروط. ترجع False إذا سبقك أحد."""
     updated = Asset.objects.filter(pk=asset.pk, status=S.AVAILABLE).update(
         status=S.RESERVED, updated_at=timezone.now()
     )
@@ -34,7 +31,6 @@ def reserve_asset(asset):
 
 
 def release_asset(asset, new_status):
-    """محجوز أو معروض -> available أو draft (انتهاء مهلة، إلغاء، مزاد بلا مزايدات أو مرفوض)."""
     if new_status not in (S.AVAILABLE, S.DRAFT):
         raise ValueError("new_status يجب أن تكون available أو draft")
     updated = Asset.objects.filter(
@@ -56,8 +52,7 @@ def mark_sold(asset):
 
 
 def archive_asset(asset):
-    """أي حالة -> مؤرشف، ما عدا المحجوز والمباع.
-    فحص المزادات المفتوحة يتم قبل الاستدعاء (removal_block_reason / moderate_block_reason)."""
+   
     updated = Asset.objects.filter(pk=asset.pk).exclude(
         status__in=[S.RESERVED, S.SOLD]
     ).update(status=S.ARCHIVED, updated_at=timezone.now())
@@ -69,7 +64,7 @@ def archive_asset(asset):
 # ---------------------------------------------------------------- الاستعلامات العامة
 
 def _auction_model():
-    from auctions.models import Auction  # داخل الدالة لتفادي الاستيراد الدائري
+    from auctions.models import Auction 
 
     return Auction
 
@@ -83,8 +78,7 @@ def public_assets():
 
 
 def with_list_price(queryset):
-    """يضيف list_price: السعر الثابت للبيع المباشر، أو سعر بداية المزاد المجدول أو الجاري.
-    يُستخدم للعرض والفلترة والترتيب بالسعر (القسم 4.2)."""
+ 
     Auction = _auction_model()
     open_start = (
         Auction.objects.filter(
@@ -98,7 +92,6 @@ def with_list_price(queryset):
 
 
 def open_auction(asset):
-    """المزاد المفتوح للأصل (مجدول أو جارٍ أو بانتظار القرار)، أو None."""
     Auction = _auction_model()
     return (
         asset.auction_set.filter(status__in=Auction.OPEN_STATUSES)
@@ -108,7 +101,6 @@ def open_auction(asset):
 
 
 def has_history(asset):
-    """True إذا كان للأصل أي مزاد (حتى الملغى) أو أي طلب؛ عندها يُؤرشف بدل الحذف."""
     if asset.auction_set.exists():
         return True
     try:
@@ -118,7 +110,7 @@ def has_history(asset):
     return Order.objects.filter(asset=asset).exists()
 
 
-# ---------------------------------------------------------------- قواعد العمل (القسم 4.2)
+# ---------------------------------------------------------------- قواعد العمليات
 
 def edit_block_reason(asset):
     """سبب منع التعديل، أو None إذا كان التعديل مسموحاً."""
@@ -153,7 +145,6 @@ def moderate_block_reason(asset):
 
 
 def delete_or_archive(asset):
-    """يحذف الأصل نهائياً إذا لم يكن له تاريخ، وإلا يؤرشفه. ترجع "deleted" أو "archived"."""
     reason = removal_block_reason(asset)
     if reason:
         raise ValidationError(reason)
@@ -172,8 +163,7 @@ def delete_or_archive(asset):
 # ---------------------------------------------------------------- الصور
 
 def update_images(asset, new_files=(), remove_ids=()):
-    """يضيف صوراً جديدة ويحذف المحددة. الأصل غير المسودة لا يبقى بدون صورة.
-    الرفع أولاً، فإذا فشل الرفع لا تُحذف الصور القديمة."""
+
     to_remove = asset.assetimage_set.filter(pk__in=remove_ids)
     remaining = asset.assetimage_set.count() - to_remove.count() + len(new_files)
     if asset.status != S.DRAFT and remaining < 1:
@@ -189,11 +179,10 @@ def update_images(asset, new_files=(), remove_ids=()):
 
 # ---------------------------------------------------------------- المفضلة
 
-FAVORITE_HIDDEN = (S.DRAFT, S.ARCHIVED)  # أصول لا تظهر في المفضلة (غير منشورة أو مؤرشفة)
+FAVORITE_HIDDEN = (S.DRAFT, S.ARCHIVED)  
 
 
 def favorite_block_reason(user, asset):
-    """سبب يمنع إضافة الأصل للمفضلة، أو None."""
     if asset.status in FAVORITE_HIDDEN:
         return "هذا الأصل غير متاح."
     if asset.institution.user_id == user.id:
@@ -202,8 +191,7 @@ def favorite_block_reason(user, asset):
 
 
 def toggle_favorite(user, asset):
-    """يضيف الأصل للمفضلة أو يشيله. ترجع True إذا صار في المفضلة.
-    الإزالة مسموحة دائماً، والإضافة حسب favorite_block_reason."""
+
     deleted, _ = Favorite.objects.filter(user=user, asset=asset).delete()
     if deleted:
         return False

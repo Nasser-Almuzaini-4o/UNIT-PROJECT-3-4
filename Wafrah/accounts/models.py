@@ -66,8 +66,6 @@ class InstitutionProfile(models.Model):
     
 
 class EmailVerification(models.Model):
-    """كود تحقق البريد. الكود محفوظ مشفّراً، ويُحذف بعد الاستخدام.
-    new_email فارغ = تفعيل حساب جديد، وغير فارغ = تغيير بريد حساب مفعّل."""
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     new_email = models.EmailField(blank=True)
@@ -84,9 +82,7 @@ class EmailVerification(models.Model):
 
 
 class Avatar(models.Model):
-    """صورة الحساب (اختيارية) لكل المستخدمين: أفراد ومؤسسات وفريق المنصة.
-    للمؤسسة تظهر كشعار في صفحات المؤسسات."""
-
+   
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="avatar"
     )

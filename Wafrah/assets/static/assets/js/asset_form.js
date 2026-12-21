@@ -17,7 +17,7 @@
   const picker = document.querySelector("[data-image-picker]");
   const input = picker?.querySelector('input[type="file"]');
   if (!input) return;
-  try { new DataTransfer(); } catch { return; }  // متصفح قديم: يبقى الحقل العادي
+  try { new DataTransfer(); } catch { return; } 
 
   const zone = picker.querySelector("[data-drop-zone]");
   const previews = picker.querySelector("[data-previews]");
@@ -93,7 +93,6 @@
   });
 })();
 
-// اقتراح الحالة والإهلاك: يرسل الصور المختارة (أو المحفوظة) ويعبّي الحقلين بدون حفظ
 (() => {
   const form = document.querySelector("[data-asset-form]");
   const button = form?.querySelector("[data-ai-suggest]");

@@ -116,8 +116,6 @@ def login_view(request):
             )
             return redirect(next_url if next_url and safe else "main:home")
 
-        # حساب لم يؤكد بريده: كلمة المرور صحيحة ولديه سجل تحقق ← نرسله لصفحة الكود.
-        # شرط السجل يمنع تفعيل حساب عطّله الأدمن عن طريق هذه الصفحة.
         pending = _unverified_user(request.POST.get("username", ""), request.POST.get("password", ""))
         if pending:
             request.session[VERIFY_SESSION_KEY] = pending.pk
@@ -195,7 +193,7 @@ def resend_code(request):
 def verify_email_change(request):
     pending = services.pending_email_change(request.user)
     if pending is None:
-        if services.cancel_email_change(request.user):  # كان فيه طلب وانتهت صلاحيته
+        if services.cancel_email_change(request.user): 
             messages.warning(request, "انتهت صلاحية الكود وبقي بريدك كما هو. أدخل البريد الجديد مرة أخرى.")
             return redirect("accounts:profile_edit")
         messages.info(request, "لا يوجد طلب تغيير بريد قائم.")
@@ -266,14 +264,14 @@ def profile_edit(request):
     institution = services.get_institution(request.user)
     individual = services.get_individual(request.user)
     UserForm = InstitutionUserUpdateForm if institution else UserUpdateForm
-    current_email = request.user.email  # قبل أن يغيّره الفورم على الكائن
+    current_email = request.user.email  
 
     def build_profile_form(data=None, files=None):
         if institution:
             return InstitutionProfileForm(data, files, instance=institution)
         if individual:
             return IndividualProfileForm(data, instance=individual)
-        return None  # مثل superuser بدون بروفايل
+        return None  
 
     if request.method == "POST":
         user_form = UserForm(request.POST, instance=request.user)
@@ -287,7 +285,6 @@ def profile_edit(request):
         if forms_valid:
             new_email = user_form.cleaned_data["email"]
             email_changed = new_email.lower() != (current_email or "").lower()
-            # البريد لا يتغير هنا أبداً: يتغير فقط بعد تأكيد الكود
             user_form.instance.email = current_email
             resubmitted = services.update_profile(user_form, profile_form)
             _save_avatar(request, avatar_form)
@@ -310,7 +307,6 @@ def profile_edit(request):
             else:
                 messages.success(request, "تم حفظ التعديلات.")
             return redirect("accounts:profile")
-        # الفورم يعرض ما كتبه المستخدم، ونرجع بيانات الحساب في الصفحة كما هي محفوظة
         request.user.refresh_from_db(fields=["first_name", "last_name", "email"])
         messages.error(request, FORM_ERROR)
     else:

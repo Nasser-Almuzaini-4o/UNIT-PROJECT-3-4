@@ -8,7 +8,6 @@ from .models import Asset
 
 class AssetForm(forms.ModelForm):
     has_pickup_contact = forms.BooleanField(label="إضافة مسؤول استلام", required=False)
-    # أطول من الموديل عشان يقبل صيغ مثل "+966 55 123 4567"، ويُحفظ بعد التوحيد 05XXXXXXXX
     pickup_contact_phone = forms.CharField(
         label="جوال مسؤول الاستلام",
         required=False,
@@ -76,20 +75,18 @@ class AssetForm(forms.ModelForm):
     def __init__(self, *args, lock_sale_type=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].empty_label = "اختر التصنيف"
-        self.fields["sale_type"].choices = Asset.SaleType.choices  # بدون خيار فارغ في أزرار الاختيار
+        self.fields["sale_type"].choices = Asset.SaleType.choices 
         if lock_sale_type:
             self.fields["sale_type"].disabled = True
             self.fields["sale_type"].help_text = "لا تتغير طريقة البيع بعد نشر الأصل."
-        # في التعديل: الخيار محدد تلقائياً إذا فيه مسؤول استلام محفوظ
         if not self.is_bound and self.instance.pk and self.instance.pickup_contact_name:
             self.initial["has_pickup_contact"] = True
 
     def clean(self):
         data = super().clean()
         if data.get("sale_type") == Asset.SaleType.AUCTION:
-            data["direct_price"] = None  # المزاد بدون سعر ثابت
+            data["direct_price"] = None 
 
-        # مسؤول الاستلام: الاسم والجوال إجباريان عند تحديد الخيار، ويُمسحان عند إلغائه
         if data.get("has_pickup_contact"):
             name = (data.get("pickup_contact_name") or "").strip()
             phone = (data.get("pickup_contact_phone") or "").strip()
@@ -114,7 +111,6 @@ class MultipleFileInput(forms.ClearableFileInput):
 
 
 class MultipleImageField(forms.ImageField):
-    """حقل صور متعددة: يتحقق من كل صورة (صورة حقيقية، jpg/png/webp، حتى 5MB)."""
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault(

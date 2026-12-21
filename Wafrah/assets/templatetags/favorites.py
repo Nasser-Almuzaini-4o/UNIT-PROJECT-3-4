@@ -19,7 +19,6 @@ def _favorite_ids(request):
 
 @register.inclusion_tag("assets/partials/favorite_button.html", takes_context=True)
 def favorite_button(context, asset, label=False):
-    """زر القلب. label=True يعرض نصاً بجانب القلب (صفحة الأصل)."""
     request = context.get("request")
     user = getattr(request, "user", None)
     is_owner = bool(user and user.is_authenticated and asset.institution.user_id == user.id)
@@ -36,7 +35,6 @@ def favorite_button(context, asset, label=False):
 
 @register.simple_tag(takes_context=True)
 def favorites_count(context):
-    """عدد أصول المفضلة الظاهرة (لشارة الـ navbar)."""
     request = context.get("request")
     if request is None or not request.user.is_authenticated:
         return 0

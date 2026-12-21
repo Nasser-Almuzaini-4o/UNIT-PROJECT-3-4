@@ -284,8 +284,8 @@ def asset_moderate(request, pk):
 
 # ---------------------------------------------------------------- اقتراح الذكاء الاصطناعي
 
-AI_LIMIT = 10           # اقتراحات لكل مستخدم
-AI_WINDOW = 60 * 60     # خلال ساعة
+AI_LIMIT = 10          
+AI_WINDOW = 60 * 60    
 
 
 def _ai_error(message, status=400):
@@ -295,12 +295,10 @@ def _ai_error(message, status=400):
 @require_POST
 @verified_institution_required
 def ai_suggest(request):
-    """يحلل الصور ويرجع اقتراح الحالة والإهلاك (JSON). لا يحفظ أي شيء:
-    القيم تنعبّى في الفورم، والمالك يعدّلها ويحفظ بنفسه."""
+   
     if not ai.is_configured():
         return _ai_error(ai.MSG_NOT_CONFIGURED, 503)
 
-    # الصور المختارة في الفورم، وإلا الصور المحفوظة (في صفحة التعديل)
     image_form = AssetImagesForm(request.POST, request.FILES)
     if not image_form.is_valid():
         return _ai_error(image_form.errors["images"][0])
@@ -322,7 +320,7 @@ def ai_suggest(request):
     used = cache.get(limit_key, 0)
     if used >= AI_LIMIT:
         return _ai_error("وصلت للحد الأقصى من الاقتراحات، حاول بعد ساعة.", 429)
-    cache.set(limit_key, used + 1, AI_WINDOW)  # كل اتصال ينحسب حتى لو فشل (التكلفة)
+    cache.set(limit_key, used + 1, AI_WINDOW) 
 
     category = Category.objects.filter(pk=request.POST.get("category") or None).first()
     try:

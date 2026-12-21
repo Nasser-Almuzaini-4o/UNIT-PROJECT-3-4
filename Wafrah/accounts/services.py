@@ -22,7 +22,6 @@ Status = InstitutionProfile.Status
 
 
 def get_institution(user):
-    """ترجع بروفايل المؤسسة للمستخدم، أو None إذا لم يكن مؤسسة أو غير مسجل."""
     if not user.is_authenticated:
         return None
     try:
@@ -32,7 +31,6 @@ def get_institution(user):
 
 
 def get_individual(user):
-    """ترجع بروفايل الفرد، أو None."""
     if not user.is_authenticated:
         return None
     try:
@@ -47,7 +45,6 @@ def is_verified_institution(user):
 
 
 def create_account(user_form, profile_form):
-    """ينشئ المستخدم (غير مفعّل حتى تأكيد البريد) وبروفايله معاً في transaction واحدة."""
     with transaction.atomic():
         user = user_form.save(commit=False)
         user.is_active = False
@@ -59,8 +56,7 @@ def create_account(user_form, profile_form):
 
 
 def update_profile(user_form, profile_form=None):
-    """يحفظ تعديلات الحساب. المؤسسة المرفوضة تعود إلى pending ويُمسح سبب الرفض.
-    ترجع True إذا أُعيد طلب التوثيق للمراجعة."""
+
     resubmitted = False
     with transaction.atomic():
         user_form.save()
@@ -166,7 +162,6 @@ def pending_email_change(user):
 
 
 def _check_code(record, code):
-    """يتحقق من الكود مقابل السجل. عند الخطأ يزيد المحاولات ويرمي ValidationError."""
     code = (code or "").strip()
     if len(code) != 6 or not code.isdigit():
         raise ValidationError("أدخل الكود المكوّن من 6 أرقام.")
@@ -196,11 +191,9 @@ def verify_email_code(user, code):
 
 
 def confirm_email_change(user, code):
-    """تأكيد البريد الجديد. عند النجاح يغيّر البريد ويحذف الكود."""
     record = EmailVerification.objects.filter(user=user).exclude(new_email="").first()
     _check_code(record, code)
     new_email = record.new_email
-    # قد يكون شخص آخر سجّل بنفس البريد أثناء انتظار الكود
     if get_user_model().objects.filter(email__iexact=new_email).exclude(pk=user.pk).exists():
         record.delete()
         raise ValidationError("هذا البريد أصبح مستخدماً في حساب آخر. اختر بريداً مختلفاً.")
@@ -224,7 +217,6 @@ AVATAR_SIZES = {"sm": 38, "md": 56, "lg": 96}
 
 
 def get_avatar(user):
-    """صورة الحساب أو None."""
     if not getattr(user, "is_authenticated", False):
         return None
     try:
@@ -234,7 +226,6 @@ def get_avatar(user):
 
 
 def avatar_url(user, size="md"):
-    """رابط الصورة مقصوصة مربعة بحجم مناسب (ضعف الحجم للشاشات الدقيقة)، أو "" بدون صورة."""
     avatar = get_avatar(user)
     if avatar is None or not avatar.image:
         return ""
@@ -246,7 +237,6 @@ def avatar_url(user, size="md"):
 
 
 def avatar_initial(user):
-    """الحرف الأول للعرض بدون صورة: اسم المؤسسة، أو الاسم الأول، أو اسم المستخدم."""
     if not getattr(user, "is_authenticated", False):
         return "؟"
     institution = get_institution(user)
@@ -264,7 +254,6 @@ def _destroy_cloudinary(public_id):
 
 
 def set_avatar(user, file):
-    """يرفع صورة جديدة ويحذف القديمة من Cloudinary. يرمي CloudinaryError لو فشل الرفع."""
     avatar = get_avatar(user)
     old_public_id = avatar.image.public_id if avatar and avatar.image else None
     if avatar is None:

@@ -22,19 +22,16 @@ def to_ascii_digits(value):
 
 
 def normalize_cr_number(value):
-    """يحذف المسافات والشرطات ويحوّل الأرقام العربية."""
     return re.sub(r"[\s-]", "", to_ascii_digits(value))
 
 
 def validate_cr_number(value):
-    """رقم السجل التجاري: 10 أرقام ويبدأ بـ 70."""
     if not re.fullmatch(r"70\d{8}", value or ""):
         raise ValidationError("رقم السجل التجاري يجب أن يكون 10 أرقام ويبدأ بـ 70.")
 
 
 def normalize_phone(value):
-    """يوحّد صيغة الجوال السعودي إلى 05XXXXXXXX.
-    يقبل: 05XXXXXXXX أو 5XXXXXXXX أو +9665XXXXXXXX أو 009665XXXXXXXX."""
+
     phone = re.sub(r"[\s\-()]", "", to_ascii_digits(value))
     for prefix in ("+966", "00966", "966"):
         if phone.startswith(prefix):
@@ -48,6 +45,6 @@ def normalize_phone(value):
 
 
 def phone_variants(phone):
-    """كل الصيغ الممكنة لنفس الرقم، للبحث في بيانات قديمة لم تُوحَّد."""
+   
     local = phone[1:]  # 5XXXXXXXX
     return [phone, local, "+966" + local, "966" + local, "00966" + local]

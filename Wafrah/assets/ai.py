@@ -56,7 +56,6 @@ def _jpeg_part(raw_bytes):
 
 
 def parts_from_uploads(files):
-    """الصور المختارة في الفورم (قبل الحفظ)."""
     parts = []
     for file in list(files)[:MAX_IMAGES]:
         try:
@@ -70,7 +69,6 @@ def parts_from_uploads(files):
 
 
 def parts_from_asset(asset):
-    """الصور المحفوظة للأصل في Cloudinary (نسخة مصغّرة)."""
     parts = []
     for image in asset.assetimage_set.order_by("order", "pk")[:MAX_IMAGES]:
         url = image.image.build_url(
@@ -106,7 +104,6 @@ def build_prompt(title, category, description):
 
 
 def parse_result(data):
-    """يتحقق من رد Gemini ويرجع القيم نظيفة، أو يرمي ValidationError."""
     try:
         parts = data["candidates"][0]["content"]["parts"]
         text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
@@ -123,7 +120,6 @@ def parse_result(data):
 
 
 def suggest_condition(image_parts, title="", category="", description=""):
-    """يرسل الصور لـ Gemini ويرجع الاقتراح. لا يحفظ شيئاً."""
     if not is_configured():
         raise ValidationError(MSG_NOT_CONFIGURED)
     if not image_parts:
