@@ -1,8 +1,31 @@
 /* ==========================================================
    Wafrah Design System — main.css
+
+   Contents
+    1. Tokens
+    2. Base
+    3. Layout
+    4. Sidebar
+    5. Topbar
+    6. Messages
+    7. Footer
+    8. Utilities
+    9. Layout breakpoints
+   10. Page structure
+   11. Buttons
+   12. Cards
+   13. Forms
+   14. Badges
+   15. Tables
+   16. Empty state
+   17. Pagination
+   18. Shared page patterns
+   19. Component breakpoints
+   20. Favorites
+   21. Avatars
+   22. Reduced motion
    ========================================================== */
 
-/* Font */
 /* Fonts */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;700&display=swap");
 
@@ -41,7 +64,7 @@
   --sidebar-text: #FFFFFF;
   --sidebar-active: #2E7D6B;
 
-  /* Semantic (fills and borders) */
+  /* Semantic fills */
   --color-success: #23845D;
   --color-warning: #D99A35;
   --color-danger: #C94C4C;
@@ -120,7 +143,7 @@
   --transition-fast: 150ms ease;
   --transition-normal: 200ms ease;
 
-  /* Direction (1 = RTL, -1 = LTR) */
+  /* Direction */
   --dir: 1;
 }
 
@@ -161,7 +184,7 @@
   --color-info-text: #6BAAD6;
   --color-info-soft: #1D3445;
 
-  /* Overlay & shadows */
+  /* Overlay and shadows */
   --overlay: rgba(0, 0, 0, 0.55);
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
   --shadow-floating: 0 6px 24px rgba(0, 0, 0, 0.35);
@@ -201,7 +224,7 @@ body {
   background: var(--color-bg);
 }
 
-/* No horizontal page scroll */
+/* Horizontal overflow */
 html,
 body {
   overflow-x: clip;
@@ -269,7 +292,7 @@ img {
   height: auto;
 }
 
-/* Icons (Lucide) */
+/* Icons */
 svg.lucide {
   flex-shrink: 0;
   width: var(--icon-md);
@@ -346,7 +369,7 @@ textarea {
    4. Sidebar
    ========================================================== */
 
-/* Sidebar panel (mobile: off-canvas drawer) */
+/* Sidebar panel */
 .sidebar {
   position: fixed;
   top: var(--gutter);
@@ -366,7 +389,7 @@ textarea {
   transition: transform var(--transition-normal), width var(--transition-normal);
 }
 
-/* Mobile drawer open */
+/* Drawer open */
 .app-shell.sidebar-mobile-open .sidebar {
   transform: none;
 }
@@ -455,7 +478,7 @@ textarea {
   transition: opacity var(--transition-fast), max-width var(--transition-normal);
 }
 
-/* Collapsed tooltip */
+/* Sidebar tooltip */
 .sidebar-item[data-label]::after {
   content: attr(data-label);
   position: absolute;
@@ -566,10 +589,6 @@ textarea {
   text-transform: uppercase;
 }
 
-.topbar-brand:hover {
-  color: var(--color-text);
-}
-
 
 /* Search */
 .topbar-search {
@@ -624,7 +643,7 @@ textarea {
   margin-inline-start: auto;
 }
 
-/* Hidden translation engine UI */
+/* Translation widget */
 .gtranslate_wrapper,
 iframe.skiptranslate,
 #goog-gt-tt,
@@ -733,6 +752,7 @@ body {
 /* ==========================================================
    6. Messages
    ========================================================== */
+
 /* Messages list */
 .messages {
   display: flex;
@@ -931,7 +951,7 @@ body {
    9. Layout breakpoints
    ========================================================== */
 
-/* Tablet: docked collapsed sidebar */
+/* Tablet */
 @media (min-width: 600px) {
   .sidebar {
     width: var(--sidebar-width-collapsed);
@@ -979,7 +999,6 @@ body {
     --gutter: 20px;
   }
 }
-
 
 
 /* ==========================================================
@@ -1033,7 +1052,7 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
 }
 
-/* Toolbar (search & filters) */
+/* Toolbar */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1050,7 +1069,7 @@ body {
   flex: 1 1 180px;
 }
 
-/* Toolbar: bare inputs and selects */
+/* Toolbar inputs */
 .toolbar > input,
 .toolbar > select {
   flex: 1 1 180px;
@@ -1071,7 +1090,7 @@ body {
   box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
-/* Toolbar: buttons on the same line */
+/* Toolbar buttons */
 .toolbar > .btn {
   flex: 0 0 auto;
 }
@@ -1267,7 +1286,7 @@ body {
   box-shadow: var(--shadow-floating);
 }
 
-/* Whole card clickable (title link stretched over the card) */
+/* Clickable card */
 .asset-card,
 .auction-card {
   position: relative;
@@ -1281,13 +1300,13 @@ body {
   z-index: 1;
 }
 
-/* Title color on card hover */
+/* Card hover title */
 .asset-card:hover .card-title a,
 .auction-card:hover .card-title a {
   color: var(--color-primary);
 }
 
-/* Keyboard focus on the whole card */
+/* Card focus */
 .asset-card .card-title a:focus-visible,
 .auction-card .card-title a:focus-visible {
   outline: none;
@@ -1299,7 +1318,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Other actions stay clickable above the card link */
+/* Card actions */
 .asset-card .card-footer a,
 .asset-card .card-footer button,
 .auction-card .card-footer a,
@@ -1877,11 +1896,13 @@ input[type="radio"] {
   background: var(--color-primary);
   color: var(--on-primary);
 }
+
+
 /* ==========================================================
-   17b. Shared page patterns
+   18. Shared page patterns
    ========================================================== */
 
-/* Detail list (dt / dd pairs) */
+/* Detail list */
 .detail-list {
   display: grid;
   gap: var(--space-3);
@@ -1982,7 +2003,7 @@ input[type="radio"] {
   font-size: var(--font-size-sm);
 }
 
-/* Main content with side summary */
+/* Side layout */
 .side-layout {
   display: grid;
   gap: var(--space-6);
@@ -2026,7 +2047,7 @@ input[type="radio"] {
 
 
 /* ==========================================================
-   18. Component breakpoints
+   19. Component breakpoints
    ========================================================== */
 
 /* Tablet */
@@ -2045,35 +2066,21 @@ input[type="radio"] {
 
 
 /* ==========================================================
-   19. Reduced motion
+   20. Favorites
    ========================================================== */
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-
-/* ==========================================================
-   المفضلة (زر القلب على البطاقات وصفحة الأصل)
-   ========================================================== */
-.asset-card { position: relative; }
-
+/* Heart button */
 .asset-card .favorite-form {
   position: absolute;
   top: var(--space-3);
   inset-inline-end: var(--space-3);
-  z-index: 1;
+  z-index: 2;
   margin: 0;
 }
 
-.favorite-form { margin: 0; }
+.favorite-form {
+  margin: 0;
+}
 
 .favorite-btn {
   display: inline-grid;
@@ -2088,19 +2095,44 @@ input[type="radio"] {
   box-shadow: var(--shadow-floating);
   cursor: pointer;
   text-decoration: none;
-  transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.favorite-btn svg.lucide { width: 20px; height: 20px; }
-.favorite-btn:hover { color: var(--color-danger); border-color: var(--color-danger); }
-.favorite-btn:active { transform: scale(0.92); }
-.favorite-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.favorite-btn:disabled { opacity: 0.6; cursor: progress; }
+.favorite-btn svg.lucide {
+  width: 20px;
+  height: 20px;
+}
 
-.favorite-btn.is-active { color: var(--color-danger); border-color: var(--color-danger); }
-.favorite-btn.is-active svg.lucide { fill: currentColor; }
+.favorite-btn:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
 
-/* مع نص (صفحة الأصل) */
+.favorite-btn:active {
+  transform: scale(0.92);
+}
+
+.favorite-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.favorite-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.favorite-btn.is-active {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.favorite-btn.is-active svg.lucide {
+  fill: currentColor;
+}
+
+/* Labeled button */
 .favorite-btn-label {
   display: inline-flex;
   align-items: center;
@@ -2112,7 +2144,7 @@ input[type="radio"] {
   font-weight: var(--font-semibold);
 }
 
-/* شارة العدد بجانب رابط المفضلة في الـ navbar */
+/* Counter */
 .favorites-count {
   display: inline-grid;
   place-items: center;
@@ -2126,21 +2158,12 @@ input[type="radio"] {
   font-weight: var(--font-bold);
   line-height: 1;
 }
-.favorites-count[hidden] { display: none; }
 
-/* رسالة خطأ عائمة */
-.favorite-alert {
-  position: fixed;
-  bottom: var(--space-6);
-  inset-inline: var(--space-4);
-  max-width: 480px;
-  margin-inline: auto;
-  z-index: 100;
+.favorites-count[hidden] {
+  display: none;
 }
-.favorite-alert[hidden] { display: none; }
 
-
-/* Favorites count on sidebar icon */
+/* Sidebar counter */
 .sidebar-icon {
   position: relative;
   display: inline-grid;
@@ -2157,20 +2180,35 @@ input[type="radio"] {
   font-size: 11px;
 }
 
-/* Favorite button above the card link */
-.asset-card .favorite-form {
-  z-index: 2;
+/* Floating alert */
+.favorite-alert {
+  position: fixed;
+  bottom: var(--space-6);
+  inset-inline: var(--space-4);
+  z-index: 100;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.favorite-alert[hidden] {
+  display: none;
 }
 
 
 /* ==========================================================
-   صورة الحساب وشعار المؤسسة (الصورة بدل الحرف الأول)
+   21. Avatars
    ========================================================== */
+
 .avatar,
-.institution-logo { overflow: hidden; flex: none; }
+.institution-logo {
+  overflow: hidden;
+  flex: none;
+}
 
 .avatar.has-image,
-.institution-logo.has-image { background: var(--color-surface-secondary); }
+.institution-logo.has-image {
+  background: var(--color-surface-secondary);
+}
 
 .avatar img,
 .institution-logo img {
@@ -2180,5 +2218,31 @@ input[type="radio"] {
   object-fit: cover;
 }
 
-.avatar-md { width: 56px; height: 56px; font-size: var(--font-size-lg); }
-.avatar-lg { width: 96px; height: 96px; font-size: var(--font-size-xl); }
+/* Sizes */
+.avatar-md {
+  width: 56px;
+  height: 56px;
+  font-size: var(--font-size-lg);
+}
+
+.avatar-lg {
+  width: 96px;
+  height: 96px;
+  font-size: var(--font-size-xl);
+}
+
+
+/* ==========================================================
+   22. Reduced motion
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
