@@ -1,39 +1,358 @@
-/* dashboard: تنسيقات لوحة التحكم فقط. متغيرات main.css فقط، بدون Hex. */
+/* ==========================================================
+   Dashboard (dashboard/home.html only)
+   Uses main.css tokens only, so light and dark themes both work.
 
-.dash-section { margin-bottom: var(--space-8); }
-.dash-section .section-header h2 {
+   1. Hero
+   2. Attention bar and notices
+   3. Section jump links
+   4. Sections and panels
+   5. Stat cards
+   6. Lists
+   7. Asset status tiles and bar
+   8. Empty state
+   9. Breakpoints
+   ========================================================== */
+
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.dash svg.lucide {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   1. Hero
+   ========================================================== */
+
+.dash-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--color-primary-soft), transparent 60%),
+    var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.dash-hero-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.dash-hero-text {
+  min-width: 0;
+}
+
+.dash-hero-eyebrow {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dash-hero h1 {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--font-size-page);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.dash-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dash-role,
+.dash-hero-date {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.dash-role {
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-semibold);
+}
+
+.dash-role svg.lucide,
+.dash-hero-date svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.dash-role-primary { background: var(--color-primary-soft); color: var(--color-primary); }
+.dash-role-success { background: var(--color-success-soft); color: var(--color-success-text); }
+.dash-role-warning { background: var(--color-warning-soft); color: var(--color-warning-text); }
+.dash-role-danger  { background: var(--color-danger-soft);  color: var(--color-danger-text); }
+.dash-role-neutral { background: var(--color-surface-secondary); color: var(--color-text-secondary); }
+
+.dash-hero-date {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dash-hero-actions .btn,
+.dash-empty .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dash-hero-actions svg.lucide,
+.dash-empty .btn svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+
+/* ==========================================================
+   2. Attention bar and notices
+   ========================================================== */
+
+.dash-attention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-warning-text);
+  border-radius: var(--radius-lg);
+  background: var(--color-warning-soft);
+}
+
+.dash-attention-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-warning-text);
+  font-weight: var(--font-semibold);
+}
+
+.dash-attention ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-attention a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.dash-attention a:hover,
+.dash-attention a:focus-visible {
+  border-color: var(--color-warning-text);
+}
+
+.dash-attention a svg.lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--color-warning-text);
+}
+
+.dash-allclear {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
 }
 
-.dash-stats {
+.dash-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.dash-notice > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.dash-notice p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.dash-notice-icon {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.dash-notice-warning { background: var(--color-warning-soft); }
+.dash-notice-warning .dash-notice-icon,
+.dash-notice-warning strong { color: var(--color-warning-text); }
+
+.dash-notice-danger { background: var(--color-danger-soft); }
+.dash-notice-danger .dash-notice-icon,
+.dash-notice-danger strong { color: var(--color-danger-text); }
+
+/* ==========================================================
+   3. Section jump links
+   ========================================================== */
+
+.dash-jump {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dash-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.dash-jump a {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+}
+
+.dash-jump a:hover,
+.dash-jump a:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dash-jump svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+
+/* ==========================================================
+   4. Sections and panels
+   ========================================================== */
+
+.dash-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  scroll-margin-top: var(--space-6);
+}
+
+.dash-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+}
+
+.dash-section-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.dash-section-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.dash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-link:hover,
+.dash-link:focus-visible {
+  text-decoration: underline;
+}
+
+.dash-link svg.lucide {
+  width: 16px;
+  height: 16px;
 }
 
 .dash-grid {
   display: grid;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-@media (min-width: 1024px) {
-  .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 
-.dash-panel { margin-bottom: var(--space-4); }
-.dash-grid .dash-panel { margin-bottom: 0; }
+.dash-panel {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
 .dash-panel-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  margin-block-end: var(--space-4);
 }
+
 .dash-panel-header h3 {
   display: inline-flex;
   align-items: center;
@@ -43,59 +362,378 @@
   font-weight: var(--font-semibold);
 }
 
-.dash-list { list-style: none; margin: 0; padding: 0; }
-.dash-list li {
+.dash-nowrap {
+  white-space: nowrap;
+}
+
+/* Keeps the table's hidden sr-only text inside the scroll box on small screens */
+.dash .table-wrap {
+  position: relative;
+}
+
+/* ==========================================================
+   5. Stat cards
+   ========================================================== */
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--space-3);
+}
+
+.dash-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  text-decoration: none;
+  container-type: inline-size;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+a.dash-stat:hover,
+a.dash-stat:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.dash-stat-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-stat-label {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-medium, 500);
+}
+
+.dash-stat-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.dash-stat-value {
+  display: block;
+  min-width: 0;
+  font-size: 28px;
+  font-size: clamp(17px, 13cqi, 28px);
+  font-weight: var(--font-bold);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dash-stat-value small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+}
+
+.dash-stat-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.dash-stat-hint b {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Money card */
+.dash-stat-accent {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--on-primary);
+}
+
+.dash-stat-accent .dash-stat-label,
+.dash-stat-accent .dash-stat-value small,
+.dash-stat-accent .dash-stat-hint,
+.dash-stat-accent .dash-stat-hint b {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.dash-stat-accent .dash-stat-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+
+a.dash-stat-accent:hover,
+a.dash-stat-accent:focus-visible {
+  border-color: transparent;
+  background: var(--color-primary-hover);
+  color: var(--on-primary);
+}
+/* Needs action */
+.dash-stat-warning {
+  border-color: var(--color-warning-text);
+}
+
+.dash-stat-warning .dash-stat-icon {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+}
+
+a.dash-stat-warning:hover,
+a.dash-stat-warning:focus-visible {
+  border-color: var(--color-warning-text);
+}
+
+/* ==========================================================
+   6. Lists
+   ========================================================== */
+
+.dash-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-list li {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
   padding-block: var(--space-3);
   border-top: 1px solid var(--color-border);
 }
-.dash-list li:first-child { border-top: 0; padding-top: 0; }
-.dash-list li > div {
+
+.dash-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dash-list li:last-child {
+  padding-bottom: 0;
+}
+
+.dash-list-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
 }
-.dash-list strong { overflow-wrap: anywhere; }
-.dash-list .badge { align-self: flex-start; }
-.dash-deadline { color: var(--color-warning-text); }
 
-.dash-empty { margin: 0; color: var(--color-text-muted); }
+.dash-list strong {
+  overflow-wrap: anywhere;
+}
+
+.dash-list .badge {
+  align-self: flex-start;
+}
+
+.dash-list > li > .btn {
+  flex-shrink: 0;
+}
+
+.dash-list-end {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.dash-amount {
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dash-amount small {
+  color: var(--color-text-muted);
+  font-weight: var(--font-semibold);
+}
+
+.dash-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dash-meta svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.dash-deadline {
+  color: var(--color-warning-text);
+}
+
+/* ==========================================================
+   7. Asset status tiles and bar
+   ========================================================== */
+
+.dash-bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-block-end: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-secondary);
+}
+
+.dash-bar span {
+  flex-basis: 0;
+  flex-grow: var(--n, 1);
+  min-width: 6px;
+}
+.dash-bar-draft     { background: var(--color-text-muted); }
+.dash-bar-available { background: var(--color-primary); }
+.dash-bar-reserved  { background: var(--color-warning-text); }
+.dash-bar-sold      { background: var(--color-info-text); }
+.dash-bar-archived  { background: var(--color-border); }
 
 .status-tiles {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: var(--space-2);
+  list-style: none;
 }
+
 .status-tiles a {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
+  align-items: flex-start;
+  gap: 2px;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-secondary);
   color: var(--color-text);
-  text-decoration: none;
   font-size: var(--font-size-sm);
+  text-decoration: none;
 }
+
 .status-tiles a:hover,
-.status-tiles a:focus-visible { border-color: var(--color-primary); }
-.tile-count { font-size: var(--font-size-lg); font-weight: var(--font-bold); }
- 
-/* روابط رأس قسم المشتريات */
-.dash-links {
+.status-tiles a:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.tile-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.tile-count {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-label {
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================
+   8. Empty state
+   ========================================================== */
+
+.dash-empty {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   gap: var(--space-2);
+  padding: var(--space-4) var(--space-2);
+  color: var(--color-text-muted);
+  text-align: center;
 }
-.dash-links .btn { display: inline-flex; align-items: center; gap: var(--space-1); }
-.dash-links svg.lucide { width: 16px; height: 16px; }
+
+.dash-empty > svg.lucide {
+  width: 28px;
+  height: 28px;
+  color: var(--color-primary);
+  opacity: 0.7;
+}
+
+.dash-empty p {
+  margin: 0;
+}
+
+/* ==========================================================
+   9. Breakpoints
+   ========================================================== */
+
+@media (min-width: 1024px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .dash-hero {
+    padding: var(--space-4);
+  }
+
+  .dash-hero h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  .dash-hero-actions {
+    width: 100%;
+  }
+
+  .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-stat {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .dash-stat-accent {
+    grid-column: 1 / -1;
+  }
+
+  .dash-panel {
+    padding: var(--space-4);
+  }
+
+  .dash-list li {
+    flex-wrap: wrap;
+  }
+
+  .dash-list > li > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-stat,
+  .dash-attention a {
+    transition: none;
+  }
+
+  a.dash-stat:hover,
+  a.dash-stat:focus-visible {
+    transform: none;
+  }
+}

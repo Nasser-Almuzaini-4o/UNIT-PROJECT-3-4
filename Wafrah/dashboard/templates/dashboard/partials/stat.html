@@ -1,0 +1,9 @@
+
+{% if href %}<a class="dash-stat{% if tone %} dash-stat-{{ tone }}{% endif %}" href="{{ href }}">{% else %}<div class="dash-stat{% if tone %} dash-stat-{{ tone }}{% endif %}">{% endif %}
+  <span class="dash-stat-top">
+    <span class="dash-stat-label">{{ label }}</span>
+    <span class="dash-stat-icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+  </span>
+  <span class="dash-stat-value">{{ value }}{% if unit %} <small>{{ unit }}</small>{% endif %}</span>
+  {% if hint %}<span class="dash-stat-hint">{% if hint_count or hint_count == 0 %}<b>{{ hint_count }}</b> {% endif %}{{ hint }}</span>{% endif %}
+{% if href %}</a>{% else %}</div>{% endif %}

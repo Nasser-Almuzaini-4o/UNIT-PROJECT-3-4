@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load static wafrah_filters %}
+{% load static wafrah_filters avatars %}
 
 {% block title %}لوحة التحكم{% endblock %}
 
@@ -8,73 +8,176 @@
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>لوحة التحكم</h1>
-  <p class="page-subtitle">أهلاً {{ user.first_name|default:user.username }}، هذا ملخص نشاطك.</p>
-</div>
+<div class="dash">
+
+{# ================================================================ الترحيب #}
+<header class="dash-hero">
+  <div class="dash-hero-id">
+    {% user_avatar user "md" %}
+    <div class="dash-hero-text">
+      <p class="dash-hero-eyebrow">لوحة التحكم</p>
+      <h1>أهلاً، {% if institution %}{{ institution.name }}{% else %}{{ user.first_name|default:user.username }}{% endif %}</h1>
+      <div class="dash-hero-meta">
+        <span class="dash-role dash-role-{{ role.tone }}"><i data-lucide="{{ role.icon }}"></i> {{ role.label }}</span>
+        <span class="dash-hero-date"><i data-lucide="calendar"></i> {% now "Y/m/d" %}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-hero-actions">
+    {% if seller %}
+      <a class="btn btn-primary btn-sm" href="{% url 'assets:create' %}"><i data-lucide="plus"></i> إضافة أصل</a>
+      <a class="btn btn-secondary btn-sm" href="{% url 'assets:mine' %}"><i data-lucide="package"></i> أصولي</a>
+    {% elif staff %}
+      {% if user.is_staff %}<a class="btn btn-primary btn-sm" href="/admin/"><i data-lucide="settings"></i> لوحة الإدارة</a>{% endif %}
+      {% if staff.pending_institutions is not None %}<a class="btn btn-secondary btn-sm" href="{% url 'accounts:verification_list' %}"><i data-lucide="badge-check"></i> طلبات التوثيق</a>{% endif %}
+    {% else %}
+      <a class="btn btn-primary btn-sm" href="{% url 'assets:list' %}"><i data-lucide="search"></i> تصفح السوق</a>
+      <a class="btn btn-secondary btn-sm" href="{% url 'auctions:list' %}"><i data-lucide="gavel"></i> المزادات</a>
+    {% endif %}
+    <a class="btn btn-text btn-sm" href="{% url 'accounts:profile' %}"><i data-lucide="user-round"></i> ملفي</a>
+  </div>
+</header>
+
+{# ================================================================ يحتاج انتباهك #}
+{% if attention %}
+  <div class="dash-attention" role="status">
+    <span class="dash-attention-title"><i data-lucide="bell-ring"></i> يحتاج انتباهك</span>
+    <ul>
+      {% for item in attention %}
+        <li><a href="{{ item.href }}"><i data-lucide="{{ item.icon }}"></i><b>{{ item.count }}</b> {{ item.text }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% elif not institution or seller %}
+  <p class="dash-allclear"><i data-lucide="circle-check"></i> لا يوجد شيء ينتظرك الآن.</p>
+{% endif %}
+
+{# ================================================================ تنبيه توثيق المؤسسة #}
+{% if institution and not seller %}
+  <div class="dash-notice dash-notice-{% if institution.status == 'rejected' %}danger{% else %}warning{% endif %}" role="status">
+    <span class="dash-notice-icon"><i data-lucide="{% if institution.status == 'rejected' %}circle-alert{% else %}hourglass{% endif %}"></i></span>
+    <div>
+      {% if institution.status == "rejected" %}
+        <strong>رُفض طلب توثيق مؤسستك</strong>
+        <p>عدّل بيانات مؤسستك من ملفك ليُعاد الطلب للمراجعة.</p>
+      {% else %}
+        <strong>مؤسستك قيد المراجعة</strong>
+        <p>تظهر أدوات البيع هنا بعد التوثيق، وتستطيع الشراء والمزايدة الآن.</p>
+      {% endif %}
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{% url 'accounts:profile' %}">الملف الشخصي</a>
+  </div>
+{% endif %}
+
+{# ================================================================ التنقل بين الأقسام #}
+{% if sections|length > 1 %}
+  <nav class="dash-jump" aria-label="أقسام اللوحة">
+    {% for anchor, label, icon in sections %}
+      <a href="#{{ anchor }}"><i data-lucide="{{ icon }}"></i> {{ label }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}
 
 {# ================================================================ فريق المنصة #}
 {% if staff %}
-<section class="section dash-section" aria-labelledby="staff-title">
-  <div class="section-header">
-    <h2 id="staff-title"><i data-lucide="shield-check"></i> فريق المنصة</h2>
-    {% if user.is_staff %}<a class="btn btn-text btn-sm" href="/admin/">لوحة الإدارة</a>{% endif %}
+<section class="dash-section" id="staff" aria-labelledby="staff-title">
+  <div class="dash-section-header">
+    <h2 id="staff-title"><span class="dash-section-icon"><i data-lucide="shield-check"></i></span> إدارة المنصة</h2>
   </div>
 
   {% if staff.stats %}
     <div class="dash-stats">
-      <div class="card stat-card"><i data-lucide="users" class="stat-icon"></i><span class="stat-value">{{ staff.stats.users }}</span><span class="stat-label">المستخدمون</span></div>
-      <div class="card stat-card"><i data-lucide="building-2" class="stat-icon"></i><span class="stat-value">{{ staff.stats.institutions }}</span><span class="stat-label">مؤسسات موثقة</span></div>
-      <div class="card stat-card"><i data-lucide="package" class="stat-icon"></i><span class="stat-value">{{ staff.stats.assets }}</span><span class="stat-label">أصول معروضة</span></div>
-      <div class="card stat-card"><i data-lucide="gavel" class="stat-icon"></i><span class="stat-value">{{ staff.stats.auctions }}</span><span class="stat-label">مزادات جارية</span></div>
-      <div class="card stat-card"><i data-lucide="receipt" class="stat-icon"></i><span class="stat-value">{{ staff.stats.orders }}</span><span class="stat-label">طلبات مدفوعة</span></div>
-      <div class="card stat-card"><i data-lucide="wallet" class="stat-icon"></i><span class="stat-value">{{ staff.stats.revenue|money }}</span><span class="stat-label">قيمة المبيعات (ريال)</span></div>
+      {% url 'accounts:institution_list' as institutions_url %}
+      {% url 'assets:list' as assets_url %}
+      {% url 'auctions:list' as auctions_url %}
+      {% include "dashboard/partials/stat.html" with icon="users" label="المستخدمون" value=staff.stats.users hint="جديد هذا الأسبوع" hint_count=staff.stats.users_new only %}
+      {% include "dashboard/partials/stat.html" with icon="building-2" label="مؤسسات موثّقة" value=staff.stats.institutions hint="بانتظار التوثيق" hint_count=staff.stats.institutions_pending href=institutions_url only %}
+      {% include "dashboard/partials/stat.html" with icon="package" label="أصول معروضة" value=staff.stats.assets href=assets_url only %}
+      {% include "dashboard/partials/stat.html" with icon="gavel" label="مزادات جارية" value=staff.stats.auctions hint="بانتظار قرار البائع" hint_count=staff.stats.auctions_awaiting href=auctions_url only %}
+      {% include "dashboard/partials/stat.html" with icon="receipt" label="طلبات مدفوعة" value=staff.stats.orders hint="بانتظار الدفع" hint_count=staff.stats.orders_pending only %}
+      {% include "dashboard/partials/stat.html" with icon="wallet" label="قيمة المبيعات" value=staff.stats.revenue|money unit="ريال" hint="إجمالي الطلبات المدفوعة" tone="accent" only %}
     </div>
   {% endif %}
 
-  {% if staff.pending_institutions is not None %}
-    <div class="card dash-panel">
-      <div class="dash-panel-header">
-        <h3>مؤسسات تنتظر التوثيق <span class="badge{% if staff.pending_institutions_count %} badge-warning{% endif %}">{{ staff.pending_institutions_count }}</span></h3>
-        <a class="btn btn-text btn-sm" href="{% url 'accounts:verification_list' %}">كل الطلبات</a>
+  <div class="dash-grid">
+    {% if staff.pending_institutions is not None %}
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <h3>مؤسسات تنتظر التوثيق <span class="badge{% if staff.pending_institutions_count %} badge-warning{% endif %}">{{ staff.pending_institutions_count }}</span></h3>
+          <a class="dash-link" href="{% url 'accounts:verification_list' %}">كل الطلبات <i data-lucide="chevron-left"></i></a>
+        </div>
+        {% if staff.pending_institutions %}
+          <ul class="dash-list">
+            {% for inst in staff.pending_institutions %}
+              <li>
+                {% institution_logo inst "sm" %}
+                <div class="dash-list-body">
+                  <strong>{{ inst.name }}</strong>
+                  <span class="dash-meta">{{ inst.city }} · سُجّلت منذ {{ inst.created_at|timesince }}</span>
+                </div>
+                <a class="btn btn-secondary btn-sm" href="{% url 'accounts:verification_review' inst.pk %}">مراجعة</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="dash-empty"><i data-lucide="badge-check"></i><p>لا توجد طلبات توثيق معلقة.</p></div>
+        {% endif %}
       </div>
-      {% if staff.pending_institutions %}
-        <ul class="dash-list">
-          {% for inst in staff.pending_institutions %}
-            <li>
-              <div>
-                <strong>{{ inst.name }}</strong>
-                <span class="card-meta">{{ inst.city }} · سُجّلت {{ inst.created_at|timesince }}</span>
-              </div>
-              <a class="btn btn-secondary btn-sm" href="{% url 'accounts:verification_review' inst.pk %}">مراجعة</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="dash-empty">لا توجد طلبات توثيق معلقة.</p>
-      {% endif %}
-    </div>
-  {% endif %}
+    {% endif %}
+
+    {% if staff.stats %}
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <h3>أحدث الطلبات على المنصة</h3>
+        </div>
+        {% if staff.recent_orders %}
+          <ul class="dash-list">
+            {% for order in staff.recent_orders %}
+              <li>
+                <div class="dash-list-body">
+                  <strong>{{ order.asset.title }}</strong>
+                  <span class="dash-meta"><span translate="no" class="notranslate">{{ order.number|default:"—" }}</span> · من {{ order.seller.name }} إلى {{ order.buyer.get_full_name|default:order.buyer.username }}</span>
+                </div>
+                <div class="dash-list-end">
+                  <span class="dash-amount">{{ order.amount|money }} <small>ريال</small></span>
+                  {% include "dashboard/partials/order_badge.html" %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="dash-empty"><i data-lucide="receipt"></i><p>لا توجد طلبات بعد.</p></div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
 </section>
 {% endif %}
 
 {# ================================================================ المؤسسة #}
 {% if seller %}
-<section class="section dash-section" aria-labelledby="seller-title">
-  <div class="section-header">
-    <h2 id="seller-title"><i data-lucide="building-2"></i> {{ institution.name }}</h2>
-    <a class="btn btn-primary btn-sm" href="{% url 'assets:create' %}"><i data-lucide="plus"></i> إضافة أصل</a>
+<section class="dash-section" id="seller" aria-labelledby="seller-title">
+  <div class="dash-section-header">
+    <h2 id="seller-title">{% institution_logo institution "sm" %} {{ institution.name }}</h2>
+    <a class="dash-link" href="{% url 'orders:sales' %}">كل المبيعات <i data-lucide="chevron-left"></i></a>
   </div>
 
   <div class="dash-stats">
-    <div class="card stat-card"><i data-lucide="package" class="stat-icon"></i><span class="stat-value">{{ seller.assets_total }}</span><span class="stat-label">كل الأصول</span></div>
-    <div class="card stat-card"><i data-lucide="gavel" class="stat-icon"></i><span class="stat-value">{{ seller.live_auctions }}</span><span class="stat-label">مزادات مجدولة أو جارية</span></div>
-    <div class="card stat-card"><i data-lucide="clock" class="stat-icon"></i><span class="stat-value">{{ seller.sales_awaiting_payment }}</span><span class="stat-label">مبيعات تنتظر الدفع</span></div>
-    <div class="card stat-card"><i data-lucide="wallet" class="stat-icon"></i><span class="stat-value">{{ seller.sales_total|money }}</span><span class="stat-label">مبيعات مدفوعة (ريال) · {{ seller.sales_paid_count }} طلب</span></div>
+    {% url 'assets:mine' as mine_url %}
+    {% url 'orders:sales' as sales_url %}
+    {% include "dashboard/partials/stat.html" with icon="package" label="كل الأصول" value=seller.assets_total href=mine_url only %}
+    {% include "dashboard/partials/stat.html" with icon="gavel" label="مزادات مجدولة أو جارية" value=seller.live_auctions only %}
+    {% if seller.sales_awaiting_payment %}
+      {% include "dashboard/partials/stat.html" with icon="clock" label="مبيعات تنتظر الدفع" value=seller.sales_awaiting_payment href=sales_url tone="warning" only %}
+    {% else %}
+      {% include "dashboard/partials/stat.html" with icon="clock" label="مبيعات تنتظر الدفع" value=0 href=sales_url only %}
+    {% endif %}
+    {% include "dashboard/partials/stat.html" with icon="wallet" label="مبيعات مدفوعة" value=seller.sales_total|money unit="ريال" hint="طلب مدفوع" hint_count=seller.sales_paid_count href=sales_url tone="accent" only %}
   </div>
 
   <div class="dash-grid">
-    <div class="card dash-panel">
+    <div class="dash-panel" id="seller-decisions">
       <div class="dash-panel-header">
         <h3>قرارات تنتظرك <span class="badge{% if seller.decisions_count %} badge-warning{% endif %}">{{ seller.decisions_count }}</span></h3>
       </div>
@@ -82,37 +185,48 @@
         <ul class="dash-list">
           {% for auction in seller.decisions %}
             <li>
-              <div>
+              <div class="dash-list-body">
                 <strong>{{ auction.asset.title }}</strong>
-                <span class="card-meta">أعلى مزايدة {{ auction.current_amount|money }} ريال · الحد الأدنى {{ auction.reserve_price|money }} ريال</span>
-                {% if auction.decision_deadline %}<span class="card-meta dash-deadline">يُرفض تلقائياً بعد {{ auction.decision_deadline|timeuntil }}</span>{% endif %}
+                <span class="dash-meta">أعلى مزايدة {{ auction.current_amount|money }} ريال · الحد الأدنى {{ auction.reserve_price|money }} ريال</span>
+                {% if auction.decision_deadline %}<span class="dash-meta dash-deadline"><i data-lucide="timer"></i> يُرفض تلقائياً بعد {{ auction.decision_deadline|timeuntil }}</span>{% endif %}
               </div>
               <a class="btn btn-primary btn-sm" href="{% url 'auctions:decision' auction.pk %}">اتخذ القرار</a>
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="dash-empty">لا توجد قرارات معلقة.</p>
+        <div class="dash-empty"><i data-lucide="circle-check"></i><p>لا توجد قرارات معلقة.</p></div>
       {% endif %}
     </div>
 
-    <div class="card dash-panel">
+    <div class="dash-panel">
       <div class="dash-panel-header">
         <h3>أصولي حسب الحالة</h3>
-        <a class="btn btn-text btn-sm" href="{% url 'assets:mine' %}">إدارة الأصول</a>
+        <a class="dash-link" href="{% url 'assets:mine' %}">إدارة الأصول <i data-lucide="chevron-left"></i></a>
       </div>
+      {% if seller.assets_total %}
+        <div class="dash-bar" aria-hidden="true">
+          {% for tile in seller.asset_tiles %}{% if tile.count %}<span class="dash-bar-{{ tile.value }}" style="--n: {{ tile.count }}"></span>{% endif %}{% endfor %}
+        </div>
+      {% endif %}
       <ul class="status-tiles">
-        {% for value, label, count in seller.asset_tiles %}
-          <li><a href="{% url 'assets:mine' %}?status={{ value }}"><span class="tile-count">{{ count }}</span><span>{{ label }}</span></a></li>
+        {% for tile in seller.asset_tiles %}
+          <li>
+            <a href="{% url 'assets:mine' %}?status={{ tile.value }}">
+              <span class="tile-dot dash-bar-{{ tile.value }}"></span>
+              <span class="tile-count">{{ tile.count }}</span>
+              <span class="tile-label">{{ tile.label }}</span>
+            </a>
+          </li>
         {% endfor %}
       </ul>
     </div>
   </div>
 
-  <div class="card dash-panel">
+  <div class="dash-panel">
     <div class="dash-panel-header">
       <h3>آخر المبيعات</h3>
-      <a class="btn btn-text btn-sm" href="{% url 'orders:sales' %}">كل المبيعات</a>
+      <a class="dash-link" href="{% url 'orders:sales' %}">كل المبيعات <i data-lucide="chevron-left"></i></a>
     </div>
     {% if seller.recent_sales %}
       <div class="table-wrap">
@@ -133,7 +247,7 @@
                 <td translate="no" class="notranslate">{{ order.number|default:"—" }}</td>
                 <td>{{ order.asset.title }}</td>
                 <td>{{ order.buyer.get_full_name|default:order.buyer.username }}</td>
-                <td>{{ order.amount|money }} ريال</td>
+                <td class="dash-nowrap">{{ order.amount|money }} ريال</td>
                 <td>{% include "dashboard/partials/order_badge.html" %}</td>
                 <td><a class="btn btn-secondary btn-sm" href="{% url 'orders:detail' order.pk %}">التفاصيل</a></td>
               </tr>
@@ -142,32 +256,40 @@
         </table>
       </div>
     {% else %}
-      <p class="dash-empty">لا توجد مبيعات بعد. انشر أصلاً أو أنشئ مزاداً لتبدأ.</p>
+      <div class="dash-empty">
+        <i data-lucide="store"></i>
+        <p>لا توجد مبيعات بعد. انشر أصلاً أو أنشئ مزاداً لتبدأ.</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'assets:create' %}"><i data-lucide="plus"></i> إضافة أصل</a>
+      </div>
     {% endif %}
   </div>
-</section>
-{% elif institution %}
-<section class="section">
-  <p class="msg msg-warning" role="status">
-    <strong>تنبيه:</strong>
-    {% if institution.status == "rejected" %}رُفض طلب توثيق مؤسستك. عدّل بياناتك من ملفك ليُعاد للمراجعة.
-    {% else %}مؤسستك بانتظار التوثيق. تظهر أدوات البيع هنا بعد التوثيق، وتستطيع الشراء الآن.{% endif %}
-    <a href="{% url 'accounts:profile' %}">الملف الشخصي</a>
-  </p>
 </section>
 {% endif %}
 
 {# ================================================================ المشتري #}
-<section class="section dash-section" aria-labelledby="buyer-title">
-  <div class="section-header">
-    <h2 id="buyer-title"><i data-lucide="shopping-bag"></i> مشترياتي</h2>
-    <div class="dash-links">
-      <a class="btn btn-text btn-sm" href="{% url 'assets:favorites' %}"><i data-lucide="heart"></i> المفضلة ({{ buyer.favorites_count }})</a>
-      <a class="btn btn-text btn-sm" href="{% url 'orders:list' %}">كل طلباتي ({{ buyer.orders_count }})</a>
-    </div>  </div>
+{% if show_buyer %}
+<section class="dash-section" id="buyer" aria-labelledby="buyer-title">
+  <div class="dash-section-header">
+    <h2 id="buyer-title"><span class="dash-section-icon"><i data-lucide="shopping-bag"></i></span> مشترياتي</h2>
+    <a class="dash-link" href="{% url 'orders:list' %}">كل طلباتي <i data-lucide="chevron-left"></i></a>
+  </div>
+
+  <div class="dash-stats">
+    {% url 'orders:list' as orders_url %}
+    {% url 'auctions:my_bids' as bids_url %}
+    {% url 'assets:favorites' as favorites_url %}
+    {% if buyer.pending_count %}
+      {% include "dashboard/partials/stat.html" with icon="credit-card" label="تنتظر الدفع" value=buyer.pending_count href="#buyer-pending" tone="warning" only %}
+    {% else %}
+      {% include "dashboard/partials/stat.html" with icon="credit-card" label="تنتظر الدفع" value=0 only %}
+    {% endif %}
+    {% include "dashboard/partials/stat.html" with icon="gavel" label="مزايداتي الجارية" value=buyer.active_bids_count href=bids_url only %}
+    {% include "dashboard/partials/stat.html" with icon="heart" label="المفضلة" value=buyer.favorites_count href=favorites_url only %}
+    {% include "dashboard/partials/stat.html" with icon="receipt" label="مشترياتي المدفوعة" value=buyer.spent_total|money unit="ريال" hint="طلب مدفوع" hint_count=buyer.paid_count href=orders_url only %}
+  </div>
 
   <div class="dash-grid">
-    <div class="card dash-panel">
+    <div class="dash-panel" id="buyer-pending">
       <div class="dash-panel-header">
         <h3>طلبات تنتظر الدفع <span class="badge{% if buyer.pending_count %} badge-warning{% endif %}">{{ buyer.pending_count }}</span></h3>
       </div>
@@ -175,36 +297,36 @@
         <ul class="dash-list">
           {% for order in buyer.pending_orders %}
             <li>
-              <div>
+              <div class="dash-list-body">
                 <strong>{{ order.asset.title }}</strong>
-                <span class="card-meta"><span translate="no" class="notranslate">{{ order.number|default:"—" }}</span> · {{ order.amount|money }} ريال</span>
-                <span class="card-meta dash-deadline">تنتهي المهلة بعد {{ order.expires_at|timeuntil }}</span>
+                <span class="dash-meta"><span translate="no" class="notranslate">{{ order.number|default:"—" }}</span> · {{ order.amount|money }} ريال</span>
+                <span class="dash-meta dash-deadline"><i data-lucide="timer"></i> تنتهي المهلة بعد {{ order.expires_at|timeuntil }}</span>
               </div>
               <a class="btn btn-primary btn-sm" href="{% url 'orders:pay' order.pk %}">ادفع الآن</a>
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="dash-empty">لا توجد طلبات تنتظر الدفع.</p>
+        <div class="dash-empty"><i data-lucide="circle-check"></i><p>لا توجد طلبات تنتظر الدفع.</p></div>
       {% endif %}
     </div>
 
-    <div class="card dash-panel">
+    <div class="dash-panel">
       <div class="dash-panel-header">
         <h3>مزايداتي الجارية <span class="badge">{{ buyer.active_bids_count }}</span></h3>
-        <a class="btn btn-text btn-sm" href="{% url 'auctions:my_bids' %}">كل مزايداتي</a>
+        <a class="dash-link" href="{% url 'auctions:my_bids' %}">كل مزايداتي <i data-lucide="chevron-left"></i></a>
       </div>
       {% if buyer.active_bids %}
         <ul class="dash-list">
           {% for auction in buyer.active_bids %}
             <li>
-              <div>
+              <div class="dash-list-body">
                 <strong>{{ auction.asset.title }}</strong>
-                <span class="card-meta">مزايدتي {{ auction.my_bid|money }} ريال · الأعلى {{ auction.current_amount|money }} ريال</span>
+                <span class="dash-meta">مزايدتي {{ auction.my_bid|money }} ريال · الأعلى {{ auction.current_amount|money }} ريال</span>
                 {% if auction.my_bid == auction.current_amount %}
-                  <span class="badge badge-success">أنت صاحب أعلى عرض</span>
+                  <span class="badge badge-success"><i data-lucide="trophy"></i> أنت صاحب أعلى عرض</span>
                 {% else %}
-                  <span class="badge badge-warning">تجاوزك مزايد آخر</span>
+                  <span class="badge badge-warning"><i data-lucide="trending-up"></i> تجاوزك مزايد آخر</span>
                 {% endif %}
               </div>
               <a class="btn btn-secondary btn-sm" href="{% url 'auctions:detail' auction.pk %}">المزاد</a>
@@ -212,9 +334,16 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="dash-empty">لا توجد مزايدات جارية. <a href="{% url 'auctions:list' %}">تصفح المزادات</a></p>
+        <div class="dash-empty">
+          <i data-lucide="gavel"></i>
+          <p>لا توجد مزايدات جارية.</p>
+          <a class="btn btn-secondary btn-sm" href="{% url 'auctions:list' %}">تصفح المزادات</a>
+        </div>
       {% endif %}
     </div>
   </div>
 </section>
+{% endif %}
+
+</div>
 {% endblock %}
