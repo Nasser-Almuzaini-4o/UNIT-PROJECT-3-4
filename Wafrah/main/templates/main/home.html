@@ -4,192 +4,367 @@
 {% block title %}الرئيسية{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'main/css/home.css' %}">
+<link rel="stylesheet" href="{% static 'main/css/home.css' %}">
 {% endblock %}
 
 {% block content %}
 {% url 'assets:list' as assets_url %}
 {% url 'auctions:list' as auctions_url %}
+{% url 'accounts:register_institution' as register_institution_url %}
 
-{# Hero #}
-<section class="hero" aria-labelledby="hero-title">
-  <div>
-    <h1 class="hero-title" id="hero-title">فرصة جديدة لإعادة استخدام الأصول</h1>
-    <p class="hero-text">
-      منصة متكاملة لبيع وشراء الأصول المؤسسية الفائضة بالمزاد أو البيع المباشر، بطريقة آمنة وشفافة.
-    </p>
+<div class="home" data-home>
 
-    {# Hero search #}
-    {% if assets_url %}
-      <form class="hero-search" action="{{ assets_url }}" method="get" role="search">
-        <label class="sr-only" for="hero-q">ابحث عن أصل</label>
-        <input class="form-control" id="hero-q" type="search" name="q" placeholder="ابحث عن أصل أو مزاد...">
-        <button class="btn btn-primary" type="submit"><i data-lucide="search"></i>بحث</button>
-      </form>
-    {% endif %}
+  {# Hero #}
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="home-hero-copy">
+      <p class="home-eyebrow home-eyebrow-light">
+        <span class="home-live-dot" aria-hidden="true"></span>
+        سوق الأصول المؤسسية الفائضة
+      </p>
+      <h1 class="home-hero-title" id="hero-title">
+        أصولٌ فائضة،
+        <span class="home-hero-accent">قيمةٌ جديدة.</span>
+      </h1>
+      <p class="home-hero-text">
+        أثاث وأجهزة ومعدات من مؤسسات موثّقة، بالمزاد أو بسعر ثابت، مع دفع آمن وفاتورة رسمية لكل عملية.
+      </p>
 
-    {# Hero actions #}
-    {% if auctions_url %}
-      <div class="hero-actions">
-        <a class="btn btn-secondary" href="{{ auctions_url }}">تصفح المزادات</a>
-      </div>
-    {% endif %}
-  </div>
+      {% if assets_url %}
+        <form class="home-search" action="{{ assets_url }}" method="get" role="search">
+          <fieldset class="home-search-modes">
+            <legend class="sr-only">نوع البيع</legend>
+            <label class="home-search-mode">
+              <input type="radio" name="sale_type" value="" checked>
+              <span>الكل</span>
+            </label>
+            <label class="home-search-mode">
+              <input type="radio" name="sale_type" value="auction">
+              <span>مزادات</span>
+            </label>
+            <label class="home-search-mode">
+              <input type="radio" name="sale_type" value="direct">
+              <span>بيع مباشر</span>
+            </label>
+          </fieldset>
+          <div class="home-search-field">
+            <i data-lucide="search"></i>
+            <label class="sr-only" for="hero-q">ابحث عن أصل</label>
+            <input id="hero-q" type="search" name="q" placeholder="مكاتب، طابعات، معدات..." autocomplete="off">
+            <button class="btn btn-primary" type="submit">بحث</button>
+          </div>
+        </form>
+      {% endif %}
 
-  {# Hero media #}
-  <div class="hero-media only-desktop">
-    {% if hero_image_url %}
-      <img src="{{ hero_image_url }}" alt="أثاث مكتبي جاهز لإعادة الاستخدام">
-    {% else %}
-      <i data-lucide="armchair"></i>
-    {% endif %}
-  </div>
-</section>
+      {% if categories %}
+        <div class="home-quick" aria-label="تصنيفات سريعة">
+          <span class="home-quick-label">الأكثر طلباً:</span>
+          {% for category in categories|slice:":4" %}
+            <a class="home-quick-link" href="{{ assets_url }}?category={{ category.slug }}">{{ category.name }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
 
+      <ul class="home-trust">
+        <li><i data-lucide="badge-check"></i>مؤسسات موثّقة</li>
+        <li><i data-lucide="shield-check"></i>دفع إلكتروني آمن</li>
+        <li><i data-lucide="file-text"></i>فاتورة لكل عملية</li>
+      </ul>
+    </div>
 
-{# Stats #}
-<section class="section" aria-label="إحصائيات المنصة">
-  <div class="grid grid-sm">
-    {% for stat in stats %}
-      <div class="card stat-card">
-        <span class="stat-icon"><i data-lucide="{{ stat.icon }}"></i></span>
-        <div>
-          <span class="stat-value">{{ stat.value|default_if_none:"—" }}</span>
-          <p class="stat-label">{{ stat.label }}</p>
+    {# Hero stage #}
+    <div class="home-stage" data-stage>
+      <div class="home-deck" data-deck aria-label="أبرز المعروض">
+        {% for auction in ending_auctions|slice:":3" %}
+          {% if auction.cover_url %}
+            {% url 'auctions:detail' auction.pk as deck_url %}
+            <a class="home-deck-card" href="{{ deck_url|default:'#' }}" data-deck-card>
+              <img src="{{ auction.cover_url }}" alt="" loading="lazy">
+              <span class="home-deck-caption">
+                <span class="home-tag home-tag-auction">مزاد</span>
+                <strong>{{ auction.asset.title }}</strong>
+                <span>{{ auction.current_amount|default:auction.start_price|money }} ريال</span>
+              </span>
+            </a>
+          {% endif %}
+        {% endfor %}
+        {% for asset in latest_assets|slice:":3" %}
+          {% if asset.cover_url %}
+            {% url 'assets:detail' asset.pk as deck_url %}
+            <a class="home-deck-card" href="{{ deck_url|default:'#' }}" data-deck-card>
+              <img src="{{ asset.cover_url }}" alt="" loading="lazy">
+              <span class="home-deck-caption">
+                <span class="home-tag home-tag-direct">بيع مباشر</span>
+                <strong>{{ asset.title }}</strong>
+                <span>{{ asset.direct_price|money }} ريال</span>
+              </span>
+            </a>
+          {% endif %}
+        {% endfor %}
+        <div class="home-deck-empty">
+          {% if hero_image_url %}
+            <img src="{{ hero_image_url }}" alt="">
+          {% else %}
+            <i data-lucide="armchair"></i>
+          {% endif %}
         </div>
       </div>
-    {% endfor %}
-  </div>
-</section>
 
-
-{# Categories #}
-{% if categories %}
-  <section class="section" aria-labelledby="categories-title">
-    <div class="section-header">
-      <h2 id="categories-title">التصنيفات</h2>
-    </div>
-    <div class="chip-list">
-      {% for category in categories %}
-        <a class="chip" href="{{ assets_url }}?category={{ category.slug }}">{{ category.name }}</a>
-      {% endfor %}
+      {% with next_auction=ending_auctions.0 %}
+        {% if next_auction %}
+          <div class="home-stage-note">
+            <span class="home-stage-note-label">أقرب مزاد ينتهي</span>
+            <time class="home-stage-note-time" datetime="{{ next_auction.ends_at|date:'c' }}" data-countdown>
+              {{ next_auction.ends_at|timeuntil }}
+            </time>
+          </div>
+        {% endif %}
+      {% endwith %}
     </div>
   </section>
-{% endif %}
 
 
-{# Auctions ending soon #}
-<section class="section" aria-labelledby="auctions-title">
-  <div class="section-header">
-    <h2 id="auctions-title">مزادات تنتهي قريباً</h2>
-    {% if auctions_url %}
-      <a class="btn btn-text" href="{{ auctions_url }}">عرض الكل <i class="icon-dir" data-lucide="arrow-left"></i></a>
-    {% endif %}
-  </div>
-
+  {# Live ticker #}
   {% if ending_auctions %}
-    <div class="grid">
-      {% for auction in ending_auctions %}
-        {% url 'auctions:detail' auction.pk as auction_url %}
-        <article class="card auction-card">
-
-          {# Card media #}
-          <a class="card-media{% if not auction.cover_url %} card-media-empty{% endif %}"
-             href="{{ auction_url|default:'#' }}" tabindex="-1" aria-hidden="true">
-            {% if auction.cover_url %}
-              <img src="{{ auction.cover_url }}" alt="" loading="lazy">
-            {% else %}
-              <i data-lucide="image"></i>
-            {% endif %}
-            <span class="badge badge-info">مزاد</span>
-          </a>
-
-          {# Card body #}
-          <div class="card-body">
-            <span class="card-meta">{{ auction.asset.category.name }}</span>
-            <h3 class="card-title"><a href="{{ auction_url|default:'#' }}">{{ auction.asset.title }}</a></h3>
-            <p class="card-sub"><i data-lucide="building-2"></i>{{ auction.asset.institution.name }}</p>
-            <span class="countdown{% if auction.ending_soon %} countdown-soon{% endif %}">
-              <i data-lucide="clock"></i>ينتهي خلال {{ auction.ends_at|timeuntil }}
-            </span>
-
-            {# Card footer #}
-            <div class="card-footer">
-              <div class="price">
-                <span class="price-label">{% if auction.current_amount %}أعلى مزايدة{% else %}سعر البداية{% endif %}</span>
-                <span class="price-value">
-                  {{ auction.current_amount|default:auction.start_price|money }} <small>ريال</small>
-                </span>
-              </div>
-              <a class="btn btn-primary btn-sm" href="{{ auction_url|default:'#' }}">زايد الآن</a>
-            </div>
+    <section class="home-ticker" aria-label="مزادات جارية">
+      <span class="home-ticker-badge"><span class="home-live-dot" aria-hidden="true"></span>مباشر</span>
+      <div class="home-ticker-viewport">
+        <div class="home-ticker-track" data-ticker>
+          <div class="home-ticker-group">
+            {% for auction in ending_auctions %}
+              {% url 'auctions:detail' auction.pk as ticker_url %}
+              <a class="home-ticker-item" href="{{ ticker_url|default:'#' }}">
+                <span class="home-ticker-title">{{ auction.asset.title }}</span>
+                <span class="home-ticker-price">{{ auction.current_amount|default:auction.start_price|money }} ريال</span>
+                <time class="home-ticker-time" datetime="{{ auction.ends_at|date:'c' }}" data-countdown>
+                  {{ auction.ends_at|timeuntil }}
+                </time>
+              </a>
+            {% endfor %}
           </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    {# Empty: auctions #}
-    <div class="empty-state">
-      <i data-lucide="gavel"></i>
-      <h3>لا توجد مزادات جارية الآن</h3>
-      <p>تُضاف مزادات جديدة من المؤسسات باستمرار، تابعنا قريباً.</p>
-    </div>
+        </div>
+      </div>
+    </section>
   {% endif %}
-</section>
 
 
-{# Latest direct-sale assets #}
-<section class="section" aria-labelledby="assets-title">
-  <div class="section-header">
-    <h2 id="assets-title">أحدث أصول البيع المباشر</h2>
-    {% if assets_url %}
-      <a class="btn btn-text" href="{{ assets_url }}?sale_type=direct">عرض الكل <i class="icon-dir" data-lucide="arrow-left"></i></a>
+  {# Stats #}
+  {% if stats %}
+    <section class="home-stats" aria-label="إحصائيات المنصة" data-reveal>
+      {% for stat in stats %}
+        <div class="home-stat">
+          <span class="home-stat-icon"><i data-lucide="{{ stat.icon }}"></i></span>
+          <span class="home-stat-number" data-count="{{ stat.value|default_if_none:'' }}">{{ stat.value|default_if_none:"—" }}</span>
+          <span class="home-stat-label">{{ stat.label }}</span>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+
+  {# Categories #}
+  {% if categories %}
+    <section class="section" aria-labelledby="categories-title" data-reveal>
+      <div class="home-head">
+        <div>
+          <p class="home-eyebrow">تصفّح حسب</p>
+          <h2 id="categories-title">التصنيفات</h2>
+        </div>
+      </div>
+      <div class="home-categories">
+        {% for category in categories %}
+          <a class="home-category" href="{{ assets_url }}?category={{ category.slug }}">
+            <span class="home-category-index">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="home-category-name">{{ category.name }}</span>
+            <i class="icon-dir home-category-arrow" data-lucide="arrow-up-left"></i>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+
+  {# Auctions ending soon #}
+  <section class="section" aria-labelledby="auctions-title" data-reveal>
+    <div class="home-head">
+      <div>
+        <p class="home-eyebrow">الوقت يمضي</p>
+        <h2 id="auctions-title">مزادات تنتهي قريباً</h2>
+      </div>
+      {% if auctions_url %}
+        <a class="btn btn-text" href="{{ auctions_url }}">كل المزادات <i class="icon-dir" data-lucide="arrow-left"></i></a>
+      {% endif %}
+    </div>
+
+    {% if ending_auctions %}
+      <div class="grid">
+        {% for auction in ending_auctions %}
+          {% url 'auctions:detail' auction.pk as auction_url %}
+          <article class="card auction-card home-spot">
+            <a class="card-media{% if not auction.cover_url %} card-media-empty{% endif %}"
+               href="{{ auction_url|default:'#' }}" tabindex="-1" aria-hidden="true">
+              {% if auction.cover_url %}
+                <img src="{{ auction.cover_url }}" alt="" loading="lazy">
+              {% else %}
+                <i data-lucide="image"></i>
+              {% endif %}
+              <span class="badge badge-info">مزاد</span>
+            </a>
+            <div class="card-body">
+              <span class="card-meta">{{ auction.asset.category.name }}</span>
+              <h3 class="card-title"><a href="{{ auction_url|default:'#' }}">{{ auction.asset.title }}</a></h3>
+              <p class="card-sub"><i data-lucide="building-2"></i>{{ auction.asset.institution.name }}</p>
+              <span class="countdown{% if auction.ending_soon %} countdown-soon{% endif %}">
+                <i data-lucide="clock"></i>
+                <time datetime="{{ auction.ends_at|date:'c' }}" data-countdown data-prefix="ينتهي خلال ">ينتهي خلال {{ auction.ends_at|timeuntil }}</time>
+              </span>
+              <div class="card-footer">
+                <div class="price">
+                  <span class="price-label">{% if auction.current_amount %}أعلى مزايدة{% else %}سعر البداية{% endif %}</span>
+                  <span class="price-value">{{ auction.current_amount|default:auction.start_price|money }} <small>ريال</small></span>
+                </div>
+                <a class="btn btn-primary btn-sm" href="{{ auction_url|default:'#' }}">زايد الآن</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i data-lucide="gavel"></i>
+        <h3>لا توجد مزادات جارية الآن</h3>
+        <p>تُضاف مزادات جديدة من المؤسسات باستمرار، تابعنا قريباً.</p>
+      </div>
     {% endif %}
-  </div>
+  </section>
 
-  {% if latest_assets %}
-    <div class="grid">
-      {% for asset in latest_assets %}
-        {% url 'assets:detail' asset.pk as asset_url %}
-        <article class="card asset-card">
 
-          {# Card media #}
-          <a class="card-media{% if not asset.cover_url %} card-media-empty{% endif %}"
-             href="{{ asset_url|default:'#' }}" tabindex="-1" aria-hidden="true">
-            {% if asset.cover_url %}
-              <img src="{{ asset.cover_url }}" alt="" loading="lazy">
-            {% else %}
-              <i data-lucide="image"></i>
-            {% endif %}
-            <span class="badge badge-success">بيع مباشر</span>
-          </a>
+  {# Latest direct-sale assets #}
+  <section class="section" aria-labelledby="assets-title" data-reveal>
+    <div class="home-head">
+      <div>
+        <p class="home-eyebrow">وصل حديثاً</p>
+        <h2 id="assets-title">أحدث أصول البيع المباشر</h2>
+      </div>
+      <div class="home-head-actions">
+        {% if latest_assets %}
+          <button class="btn btn-icon home-rail-btn" type="button" data-rail-prev aria-label="السابق">
+            <i class="icon-dir" data-lucide="arrow-right"></i>
+          </button>
+          <button class="btn btn-icon home-rail-btn" type="button" data-rail-next aria-label="التالي">
+            <i class="icon-dir" data-lucide="arrow-left"></i>
+          </button>
+        {% endif %}
+        {% if assets_url %}
+          <a class="btn btn-text" href="{{ assets_url }}?sale_type=direct">عرض الكل <i class="icon-dir" data-lucide="arrow-left"></i></a>
+        {% endif %}
+      </div>
+    </div>
 
-          {# Card body #}
-          <div class="card-body">
-            <span class="card-meta">{{ asset.category.name }} · {{ asset.city }}</span>
-            <h3 class="card-title"><a href="{{ asset_url|default:'#' }}">{{ asset.title }}</a></h3>
-            <p class="card-sub"><i data-lucide="building-2"></i>{{ asset.institution.name }}</p>
-
-            {# Card footer #}
-            <div class="card-footer">
-              <div class="price">
-                <span class="price-label">السعر</span>
-                <span class="price-value">{{ asset.direct_price|money }} <small>ريال</small></span>
+    {% if latest_assets %}
+      <div class="home-rail" data-rail tabindex="0" aria-label="أحدث الأصول">
+        {% for asset in latest_assets %}
+          {% url 'assets:detail' asset.pk as asset_url %}
+          <article class="card asset-card home-spot">
+            <a class="card-media{% if not asset.cover_url %} card-media-empty{% endif %}"
+               href="{{ asset_url|default:'#' }}" tabindex="-1" aria-hidden="true">
+              {% if asset.cover_url %}
+                <img src="{{ asset.cover_url }}" alt="" loading="lazy">
+              {% else %}
+                <i data-lucide="image"></i>
+              {% endif %}
+              <span class="badge badge-success">بيع مباشر</span>
+            </a>
+            <div class="card-body">
+              <span class="card-meta">{{ asset.category.name }} · {{ asset.city }}</span>
+              <h3 class="card-title"><a href="{{ asset_url|default:'#' }}">{{ asset.title }}</a></h3>
+              <p class="card-sub"><i data-lucide="building-2"></i>{{ asset.institution.name }}</p>
+              <div class="card-footer">
+                <div class="price">
+                  <span class="price-label">السعر</span>
+                  <span class="price-value">{{ asset.direct_price|money }} <small>ريال</small></span>
+                </div>
+                <a class="btn btn-secondary btn-sm" href="{{ asset_url|default:'#' }}">التفاصيل</a>
               </div>
-              <a class="btn btn-secondary btn-sm" href="{{ asset_url|default:'#' }}">التفاصيل</a>
             </div>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    {# Empty: assets #}
-    <div class="empty-state">
-      <i data-lucide="package"></i>
-      <h3>لا توجد أصول معروضة بعد</h3>
-      <p>عندما تنشر المؤسسات أصولها للبيع المباشر ستظهر هنا.</p>
-    </div>
-  {% endif %}
-</section>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i data-lucide="package"></i>
+        <h3>لا توجد أصول معروضة بعد</h3>
+        <p>عندما تنشر المؤسسات أصولها للبيع المباشر ستظهر هنا.</p>
+      </div>
+    {% endif %}
+  </section>
 
+
+  {# How it works #}
+  <section class="home-how" aria-labelledby="how-title" data-reveal>
+    <div class="home-how-intro">
+      <p class="home-eyebrow">كيف تعمل وفرة</p>
+      <h2 id="how-title">ثلاث خطوات، بدون تعقيد</h2>
+      <div class="home-tabs" role="tablist" aria-label="اختر نوع الحساب" data-tabs>
+        <button class="home-tab" type="button" role="tab" id="tab-buyers" aria-controls="how-buyers" aria-selected="true">للمشترين</button>
+        <button class="home-tab" type="button" role="tab" id="tab-sellers" aria-controls="how-sellers" aria-selected="false">للمؤسسات</button>
+      </div>
+    </div>
+
+    <ol class="home-steps" id="how-buyers" role="tabpanel" aria-labelledby="tab-buyers">
+      <li class="home-step">
+        <span class="home-step-no">01</span>
+        <h3>اكتشف</h3>
+        <p>تصفّح أصولاً من مؤسسات موثّقة، وصفِّ النتائج حسب المدينة والحالة والسعر.</p>
+      </li>
+      <li class="home-step">
+        <span class="home-step-no">02</span>
+        <h3>زايد أو اشترِ</h3>
+        <p>ادخل المزاد وتابع أعلى مزايدة، أو اشترِ مباشرة بسعر ثابت.</p>
+      </li>
+      <li class="home-step">
+        <span class="home-step-no">03</span>
+        <h3>ادفع واستلم</h3>
+        <p>دفع إلكتروني آمن، وفاتورة رسمية، وموقع الاستلام يظهر لك بعد الدفع.</p>
+      </li>
+    </ol>
+
+    <ol class="home-steps" id="how-sellers" role="tabpanel" aria-labelledby="tab-sellers">
+      <li class="home-step">
+        <span class="home-step-no">01</span>
+        <h3>وثّق مؤسستك</h3>
+        <p>سجّل وارفع إثبات السجل التجاري، ويراجعه فريق المنصة.</p>
+      </li>
+      <li class="home-step">
+        <span class="home-step-no">02</span>
+        <h3>اعرض أصولك</h3>
+        <p>أضف الصور والتفاصيل، واستعن بالاقتراح الذكي لتقدير الحالة والإهلاك.</p>
+      </li>
+      <li class="home-step">
+        <span class="home-step-no">03</span>
+        <h3>بِع واستلم القيمة</h3>
+        <p>بالمزاد أو البيع المباشر، مع فاتورة تلقائية لكل عملية.</p>
+      </li>
+    </ol>
+  </section>
+
+
+  {# Institutions call to action #}
+  {% if not user.is_authenticated and register_institution_url %}
+    <section class="home-cta" aria-labelledby="cta-title" data-reveal>
+      <div>
+        <p class="home-eyebrow home-eyebrow-light">للمؤسسات</p>
+        <h2 id="cta-title">عندك أصول فائضة؟ حوّلها إلى قيمة.</h2>
+        <p>وثّق مؤسستك واعرض أصولك للمشترين بالمزاد أو بالبيع المباشر.</p>
+      </div>
+      <a class="btn home-cta-btn" href="{{ register_institution_url }}">
+        سجّل مؤسستك <i class="icon-dir" data-lucide="arrow-left"></i>
+      </a>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/home.js' %}" defer></script>
 {% endblock %}
