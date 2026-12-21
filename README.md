@@ -283,4 +283,4 @@ Shared work: `main`, initial models, Django Admin, testing, documentation and th
 
 > These will be built after all core features are complete and tested.
 
-- **Price Negotiation:** a buyer can offer a price on a direct-sale asset, and the seller can accept, reject, or reply with a counter-offer.
+- **Price Negotiation:** a buyer can offer a price on a direct-sale asset, and the seller can accept, reject, or reply with a counter-offer..
