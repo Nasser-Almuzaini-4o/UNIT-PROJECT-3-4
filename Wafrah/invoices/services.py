@@ -1,7 +1,7 @@
 import logging
 import smtplib
 from pathlib import Path
-
+from django.templatetags.static import static
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
@@ -122,6 +122,7 @@ def send_invoice(invoice):
     order = invoice.order
     subject = f"فاتورة {invoice.number} | وفرة"
     pickup = order.pickup_info
+    logo_url = f"{settings.SITE_URL}{static('main/images/brand/wafrah-logo.png')}" if settings.SITE_URL else ""
 
     # Send (one message per recipient: emails stay private)
     try:
@@ -135,6 +136,7 @@ def send_invoice(invoice):
                 "order": order,
                 "is_buyer": recipient == order.buyer.email,
                 "pickup": pickup,
+                "logo_url": logo_url,
             }
             text_body = render_to_string("invoices/email/invoice.txt", context)
             html_body = render_to_string("invoices/email/invoice.html", context)
