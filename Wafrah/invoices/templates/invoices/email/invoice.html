@@ -2,7 +2,11 @@
 <html lang="ar" dir="rtl">
 <body style="margin:0;padding:24px;background:#F5F7F6;font-family:Tahoma,Arial,sans-serif;color:#1F2937;">
   <div dir="rtl" style="max-width:520px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #E3EAE7;border-radius:12px;text-align:right;direction:rtl;">
-    <h1 style="margin:0 0 4px;color:#0F6857;font-size:22px;">وفرة</h1>
+    {% if logo_url %}
+      <img src="{{ logo_url }}" alt="وفرة Wafrah" width="90" height="54" style="display:block;margin:0 0 8px;border:0;height:54px;width:auto;">
+    {% else %}
+      <h1 style="margin:0 0 4px;color:#0F6857;font-size:22px;">وفرة</h1>
+    {% endif %}
     <p style="margin:0 0 16px;color:#4B5B64;font-size:13px;">فاتورة الطلب</p>
     <p style="margin:0 0 12px;">تم الدفع للطلب <strong dir="ltr">{{ order.number }}</strong>، ومرفق ملف الفاتورة <strong dir="ltr">{{ invoice.number }}</strong>.</p>
 

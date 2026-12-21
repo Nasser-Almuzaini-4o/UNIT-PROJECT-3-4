@@ -2246,3 +2246,50 @@ input[type="radio"] {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Brand logo (light / dark) */
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-logo,
+.brand-icon {
+  display: block;
+  width: auto;
+}
+
+.brand-logo {
+  height: 44px;
+}
+
+.brand-icon {
+  height: 40px;
+}
+
+.brand-logo-dark,
+.brand-icon {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-light {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-dark {
+  display: block;
+}
+
+/* Brand on mobile: icon only */
+@media (max-width: 599px) {
+  .brand-logo-light,
+  [data-theme="dark"] .brand-logo-dark {
+    display: none;
+  }
+
+  .brand-icon {
+    display: block;
+  }
+}

@@ -120,6 +120,9 @@ if EMAIL_HOST:
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
+# Public site URL (absolute links in emails)
+SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
+
 # AI suggestions (Google Gemini)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")

@@ -1,3 +1,4 @@
+{% load static favorites avatars %}
 {% load favorites avatars %}
 {# Shared URLs (empty if the app is not built yet) #}
 {% url 'main:home' as home_url %}
@@ -190,18 +191,11 @@
   </button>
 
   {# Brand #}
+  {# Brand #}
   <a class="topbar-brand notranslate" translate="no" href="{{ home_url }}" aria-label="وفرة، الصفحة الرئيسية">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4.5 19.5C4.5 11 10 4.5 19.5 4.5C19.5 14 13 19.5 4.5 19.5Z"/>
-        <path d="M4.5 19.5L13 11"/>
-      </svg>
-    </span>
-    <span class="brand-text">
-      <span class="brand-name">وفرة</span>
-      <span class="brand-latin only-desktop">Wafrah</span>
-    </span>
+    <img class="brand-logo brand-logo-light" src="{% static 'main/images/brand/wafrah-logo.svg' %}" alt="وفرة Wafrah" width="74" height="44">
+    <img class="brand-logo brand-logo-dark" src="{% static 'main/images/brand/wafrah-logo-dark.svg' %}" alt="وفرة Wafrah" width="74" height="44">
+    <img class="brand-icon" src="{% static 'main/images/brand/wafrah-icon.svg' %}" alt="وفرة Wafrah" width="40" height="40">
   </a>
 
   {# Search #}
