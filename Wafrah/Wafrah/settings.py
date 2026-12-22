@@ -17,6 +17,9 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = ["*"]
 
+# Railway terminates HTTPS at its proxy; without this, CSRF rejects form posts with 403
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 
 
 INSTALLED_APPS = [
