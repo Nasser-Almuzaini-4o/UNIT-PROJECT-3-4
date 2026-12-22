@@ -8,7 +8,17 @@
   {# Meta #}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="وفرة: منصة لبيع وشراء الأصول المؤسسية الفائضة بالمزاد أو البيع المباشر.">
+<meta name="description" content="{% block meta_description %}وفرة: منصة لبيع وشراء الأصول المؤسسية الفائضة بالمزاد أو البيع المباشر.{% endblock %}">
+
+{# Social sharing #}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="وفرة">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:title" content="{% block og_title %}وفرة | منصة بيع وشراء الأصول الفائضة{% endblock %}">
+<meta property="og:description" content="{% block og_description %}منصة لبيع وشراء الأصول المؤسسية الفائضة بالمزاد أو البيع المباشر.{% endblock %}">
+<meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'main/images/brand/og-image.png' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
   {# Favicons #}
   <link rel="icon" href="{% static 'main/images/brand/favicon.ico' %}" sizes="any">
   <link rel="icon" href="{% static 'main/images/brand/favicon.svg' %}" type="image/svg+xml">
