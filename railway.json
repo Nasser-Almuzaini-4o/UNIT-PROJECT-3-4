@@ -5,7 +5,7 @@
 
 },
 "Deploy": {
-    "startCommand": "cd wafrah && python3 manage.py migrate && python3 manage.py collectstatic --noinput && gunicorn wafrah.wsgi"
+    "startCommand": "cd Wafrah && python3 manage.py migrate && python3 manage.py collectstatic --noinput && gunicorn Wafrah.wsgi"
   }
 
 }
