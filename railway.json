@@ -1,11 +1,9 @@
 {
-"$schema": "https://railway.app/railway.schema.json",
-"build":{
-    "builder": "NIXPACKS"
-
-},
-"Deploy": {
-    "startCommand": "cd Wafrah && python3 manage.py migrate && python3 manage.py collectstatic --noinput && gunicorn Wafrah.wsgi"
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK"
+  },
+  "deploy": {
+    "startCommand": "cd Wafrah && python manage.py migrate && python manage.py collectstatic --noinput && gunicorn Wafrah.wsgi"
   }
-
 }
